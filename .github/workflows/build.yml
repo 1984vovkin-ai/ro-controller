@@ -32,6 +32,8 @@ jobs:
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/res/mipmap-anydpi
 
           cat << 'EOF_SETTINGS' > settings.gradle
           pluginManagement {
@@ -84,8 +86,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 6
-                  versionName "6.0"
+                  versionCode 7
+                  versionName "6.1"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -112,6 +114,8 @@ jobs:
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
               <application
                   android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
                   android:label="RO Controller"
                   android:theme="@style/Theme.ROController">
                   <activity android:name=".MainActivity" android:exported="true">
@@ -162,6 +166,94 @@ jobs:
               <size android:width="12dp" android:height="12dp"/>
           </shape>
           EOF_DOT
+
+          cat << 'EOF_ICON_BG' > app/src/main/res/drawable/ic_launcher_background.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#0A6EBD"
+                  android:pathData="M0,0h108v108h-108z"/>
+              <path
+                  android:fillColor="#1565C0"
+                  android:fillAlpha="0.35"
+                  android:pathData="M0,70 C28,55 45,82 108,62 L108,108 L0,108 Z"/>
+              <path
+                  android:fillColor="#00B8D4"
+                  android:fillAlpha="0.28"
+                  android:pathData="M0,84 C35,68 68,96 108,76 L108,108 L0,108 Z"/>
+          </vector>
+          EOF_ICON_BG
+
+          cat << 'EOF_ICON_FG' > app/src/main/res/drawable/ic_launcher_foreground.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M54,28 C54,28 35,52 35,66 C35,76.5 43.5,85 54,85 C64.5,85 73,76.5 73,66 C73,52 54,28 54,28 Z"/>
+              <path
+                  android:fillColor="#00B8D4"
+                  android:pathData="M41,68 C46,63 50,63 54,67 C58,71 62,71 67,67 C67,76.5 61.2,83 54,83 C46.8,83 41,76.5 41,68 Z"/>
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:fillAlpha="0.85"
+                  android:pathData="M47,56 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0"/>
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:fillAlpha="0.55"
+                  android:pathData="M57,46 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0"/>
+          </vector>
+          EOF_ICON_FG
+
+          cat << 'EOF_ICON_LEGACY' > app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#0A6EBD"
+                  android:pathData="M22,10 L86,10 C92.6,10 98,15.4 98,22 L98,86 C98,92.6 92.6,98 86,98 L22,98 C15.4,98 10,92.6 10,86 L10,22 C10,15.4 15.4,10 22,10 Z"/>
+              <path
+                  android:fillColor="#1565C0"
+                  android:fillAlpha="0.35"
+                  android:pathData="M10,70 C35,58 55,82 98,64 L98,86 C98,92.6 92.6,98 86,98 L22,98 C15.4,98 10,92.6 10,86 Z"/>
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:pathData="M54,26 C54,26 35,50 35,64 C35,74.5 43.5,83 54,83 C64.5,83 73,74.5 73,64 C73,50 54,26 54,26 Z"/>
+              <path
+                  android:fillColor="#00B8D4"
+                  android:pathData="M41,66 C46,61 50,61 54,65 C58,69 62,69 67,65 C67,74.5 61.2,81 54,81 C46.8,81 41,74.5 41,66 Z"/>
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:fillAlpha="0.85"
+                  android:pathData="M47,54 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0"/>
+          </vector>
+          EOF_ICON_LEGACY
+
+          cat << 'EOF_ICON_ADAPTIVE' > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF_ICON_ADAPTIVE
+
+          cat << 'EOF_ICON_ROUND' > app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@drawable/ic_launcher_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF_ICON_ROUND
 
           cat << 'EOF_LAYOUT' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
@@ -1627,5 +1719,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-v6-apk
+          name: ro-controller-v7-apk
           path: app/build/outputs/apk/debug/*.apk
