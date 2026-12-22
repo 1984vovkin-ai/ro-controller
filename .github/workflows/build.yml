@@ -1226,10 +1226,12 @@ jobs:
           EOF_KT
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: |
+         sed -i 's/pb.setIndicatorColor(ColorStateList.valueOf(color))/pb.setIndicatorColor(color)/' app/src/main/java/com/example/rocontroller/MainActivity.kt
+         gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-full-apk
-          path: app/build/outputs/apk/debug/*.apk
+         name: ro-controller-full-apk
+         path: app/build/outputs/apk/debug/*.apk
