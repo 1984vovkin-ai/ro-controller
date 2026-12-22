@@ -36,6 +36,9 @@ jobs:
           cat << 'EOF_SETTINGS' > settings.gradle
           pluginManagement {
               repositories {
+                  maven {
+                      url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                  }
                   google()
                   mavenCentral()
                   gradlePluginPortal()
@@ -44,6 +47,9 @@ jobs:
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
+                  maven {
+                      url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+                  }
                   google()
                   mavenCentral()
               }
@@ -79,7 +85,7 @@ jobs:
                   minSdk 24
                   targetSdk 34
                   versionCode 5
-                  versionName "5.0"
+                  versionName "5.1"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -988,11 +994,10 @@ jobs:
                   val order = saved.split(",").filter { it in sectionTitles }.toMutableList()
                   for (k in sectionTitles.keys) if (k !in order) order.add(k)
 
-                  // Калибровочные кнопки
                   val tdsInVis   = prefs.getBoolean("vis_cal_tds_in", true)
                   val tdsOutVis  = prefs.getBoolean("vis_cal_tds_out", true)
                   val flowInVis  = prefs.getBoolean("vis_cal_flow_in", true)
-                  val flowOutVis = prefs.getBoolean("vis_cal_flow_out", false) // пока нет выходного расходомера
+                  val flowOutVis = prefs.getBoolean("vis_cal_flow_out", false)
 
                   updateCalRow(rowCalTds, calTdsInBtn, calTdsOutBtn, tdsInVis, tdsOutVis)
                   updateCalRow(rowCalFlow, calFlowInBtn, calFlowOutBtn, flowInVis, flowOutVis)
@@ -1699,5 +1704,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-hidecal-apk
+          name: ro-controller-v5-apk
           path: app/build/outputs/apk/debug/*.apk
