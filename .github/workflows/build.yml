@@ -78,8 +78,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "3.0"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -101,7 +101,9 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
               <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+              <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+              <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation"/>
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32"/>
               <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
               <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -173,9 +175,9 @@ jobs:
                   android:orientation="horizontal"
                   android:background="?attr/colorPrimary"
                   android:paddingStart="20dp"
-                  android:paddingEnd="20dp"
-                  android:paddingTop="16dp"
-                  android:paddingBottom="16dp"
+                  android:paddingEnd="16dp"
+                  android:paddingTop="14dp"
+                  android:paddingBottom="14dp"
                   android:gravity="center_vertical">
 
                   <TextView
@@ -186,6 +188,16 @@ jobs:
                       android:textColor="?attr/colorOnPrimary"
                       android:textSize="22sp"
                       android:fontFamily="sans-serif-medium"/>
+
+                  <TextView
+                      android:id="@+id/btnSettings"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:padding="8dp"
+                      android:layout_marginEnd="8dp"
+                      android:text="⚙"
+                      android:textColor="?attr/colorOnPrimary"
+                      android:textSize="22sp"/>
 
                   <View
                       android:id="@+id/connDot"
@@ -224,500 +236,512 @@ jobs:
                           app:cornerRadius="12dp"
                           android:layout_marginBottom="16dp"/>
 
-                      <com.google.android.material.card.MaterialCardView
+                      <LinearLayout
+                          android:id="@+id/cardsContainer"
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:layout_marginBottom="16dp"
-                          app:cardCornerRadius="16dp"
-                          app:cardElevation="2dp"
-                          app:strokeWidth="0dp">
+                          android:orientation="vertical">
 
-                          <LinearLayout
+                          <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardStatus"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
-                              android:orientation="vertical"
-                              android:padding="20dp">
-
-                              <TextView
-                                  android:layout_width="wrap_content"
-                                  android:layout_height="wrap_content"
-                                  android:text="Статус системы"
-                                  android:textAppearance="?attr/textAppearanceTitleMedium"
-                                  android:textColor="?attr/colorOnSurface"/>
-
-                              <TextView
-                                  android:id="@+id/modeText"
-                                  android:layout_width="wrap_content"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="6dp"
-                                  android:paddingHorizontal="12dp"
-                                  android:paddingVertical="4dp"
-                                  android:text="IDLE"
-                                  android:textColor="@color/status_gray"
-                                  android:textSize="13sp"
-                                  android:textStyle="bold"
-                                  android:background="@color/chip_gray_bg"/>
+                              android:layout_marginBottom="16dp"
+                              app:cardCornerRadius="16dp"
+                              app:cardElevation="2dp"
+                              app:strokeWidth="0dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
                                   android:layout_height="wrap_content"
-                                  android:layout_marginTop="20dp"
-                                  android:orientation="horizontal"
-                                  android:baselineAligned="true">
+                                  android:orientation="vertical"
+                                  android:padding="20dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Статус системы"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface"/>
+
+                                  <TextView
+                                      android:id="@+id/modeText"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="6dp"
+                                      android:paddingHorizontal="12dp"
+                                      android:paddingVertical="4dp"
+                                      android:text="IDLE"
+                                      android:textColor="@color/status_gray"
+                                      android:textSize="13sp"
+                                      android:textStyle="bold"
+                                      android:background="@color/chip_gray_bg"/>
 
                                   <LinearLayout
-                                      android:layout_width="0dp"
+                                      android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:orientation="vertical"
-                                      android:gravity="center">
+                                      android:layout_marginTop="20dp"
+                                      android:orientation="horizontal"
+                                      android:baselineAligned="true">
 
-                                      <TextView
-                                          android:layout_width="wrap_content"
+                                      <LinearLayout
+                                          android:layout_width="0dp"
                                           android:layout_height="wrap_content"
-                                          android:text="ВХОД"
-                                          android:textSize="11sp"
-                                          android:textColor="?attr/colorOnSurfaceVariant"
-                                          android:letterSpacing="0.1"/>
+                                          android:layout_weight="1"
+                                          android:orientation="vertical"
+                                          android:gravity="center">
 
-                                      <TextView
-                                          android:id="@+id/tdsInValue"
-                                          android:layout_width="wrap_content"
-                                          android:layout_height="wrap_content"
-                                          android:layout_marginTop="4dp"
-                                          android:text="—"
-                                          android:textSize="40sp"
-                                          android:textStyle="bold"
-                                          android:textColor="?attr/colorOnSurface"
-                                          android:fontFamily="sans-serif-medium"/>
+                                          <TextView
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:text="ВХОД"
+                                              android:textSize="11sp"
+                                              android:textColor="?attr/colorOnSurfaceVariant"
+                                              android:letterSpacing="0.1"/>
 
-                                      <TextView
-                                          android:layout_width="wrap_content"
+                                          <TextView
+                                              android:id="@+id/tdsInValue"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:layout_marginTop="4dp"
+                                              android:text="—"
+                                              android:textSize="40sp"
+                                              android:textStyle="bold"
+                                              android:textColor="?attr/colorOnSurface"
+                                              android:fontFamily="sans-serif-medium"/>
+
+                                          <TextView
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:text="ppm"
+                                              android:textSize="12sp"
+                                              android:textColor="?attr/colorOnSurfaceVariant"/>
+                                      </LinearLayout>
+
+                                      <View
+                                          android:layout_width="1dp"
+                                          android:layout_height="80dp"
+                                          android:background="?attr/colorOutlineVariant"/>
+
+                                      <LinearLayout
+                                          android:layout_width="0dp"
                                           android:layout_height="wrap_content"
-                                          android:text="ppm"
-                                          android:textSize="12sp"
-                                          android:textColor="?attr/colorOnSurfaceVariant"/>
+                                          android:layout_weight="1"
+                                          android:orientation="vertical"
+                                          android:gravity="center">
+
+                                          <TextView
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:text="ВЫХОД"
+                                              android:textSize="11sp"
+                                              android:textColor="?attr/colorOnSurfaceVariant"
+                                              android:letterSpacing="0.1"/>
+
+                                          <TextView
+                                              android:id="@+id/tdsOutValue"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:layout_marginTop="4dp"
+                                              android:text="—"
+                                              android:textSize="40sp"
+                                              android:textStyle="bold"
+                                              android:textColor="?attr/colorPrimary"
+                                              android:fontFamily="sans-serif-medium"/>
+
+                                          <TextView
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:text="ppm"
+                                              android:textSize="12sp"
+                                              android:textColor="?attr/colorOnSurfaceVariant"/>
+                                      </LinearLayout>
                                   </LinearLayout>
 
-                                  <View
-                                      android:layout_width="1dp"
-                                      android:layout_height="80dp"
-                                      android:background="?attr/colorOutlineVariant"/>
-
-                                  <LinearLayout
-                                      android:layout_width="0dp"
+                                  <TextView
+                                      android:id="@+id/effText"
+                                      android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:orientation="vertical"
-                                      android:gravity="center">
+                                      android:layout_marginTop="16dp"
+                                      android:gravity="center"
+                                      android:text="Селективность: —"
+                                      android:textSize="14sp"
+                                      android:textColor="?attr/colorOnSurfaceVariant"/>
 
-                                      <TextView
-                                          android:layout_width="wrap_content"
-                                          android:layout_height="wrap_content"
-                                          android:text="ВЫХОД"
-                                          android:textSize="11sp"
-                                          android:textColor="?attr/colorOnSurfaceVariant"
-                                          android:letterSpacing="0.1"/>
+                                  <TextView
+                                      android:id="@+id/warnText"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="12dp"
+                                      android:padding="12dp"
+                                      android:background="@color/chip_orange_bg"
+                                      android:textColor="@color/status_orange"
+                                      android:textSize="13sp"
+                                      android:textStyle="bold"
+                                      android:visibility="gone"/>
 
-                                      <TextView
-                                          android:id="@+id/tdsOutValue"
-                                          android:layout_width="wrap_content"
-                                          android:layout_height="wrap_content"
-                                          android:layout_marginTop="4dp"
-                                          android:text="—"
-                                          android:textSize="40sp"
-                                          android:textStyle="bold"
-                                          android:textColor="?attr/colorPrimary"
-                                          android:fontFamily="sans-serif-medium"/>
-
-                                      <TextView
-                                          android:layout_width="wrap_content"
-                                          android:layout_height="wrap_content"
-                                          android:text="ppm"
-                                          android:textSize="12sp"
-                                          android:textColor="?attr/colorOnSurfaceVariant"/>
-                                  </LinearLayout>
+                                  <TextView
+                                      android:id="@+id/errorText"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="8dp"
+                                      android:padding="12dp"
+                                      android:background="@color/chip_red_bg"
+                                      android:textColor="@color/status_red"
+                                      android:textSize="13sp"
+                                      android:textStyle="bold"
+                                      android:visibility="gone"/>
                               </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
 
-                              <TextView
-                                  android:id="@+id/effText"
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="16dp"
-                                  android:gravity="center"
-                                  android:text="Селективность: —"
-                                  android:textSize="14sp"
-                                  android:textColor="?attr/colorOnSurfaceVariant"/>
-
-                              <TextView
-                                  android:id="@+id/warnText"
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="12dp"
-                                  android:padding="12dp"
-                                  android:background="@color/chip_orange_bg"
-                                  android:textColor="@color/status_orange"
-                                  android:textSize="13sp"
-                                  android:textStyle="bold"
-                                  android:visibility="gone"/>
-
-                              <TextView
-                                  android:id="@+id/errorText"
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="8dp"
-                                  android:padding="12dp"
-                                  android:background="@color/chip_red_bg"
-                                  android:textColor="@color/status_red"
-                                  android:textSize="13sp"
-                                  android:textStyle="bold"
-                                  android:visibility="gone"/>
-                          </LinearLayout>
-                      </com.google.android.material.card.MaterialCardView>
-
-                      <com.google.android.material.card.MaterialCardView
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:layout_marginBottom="16dp"
-                          app:cardCornerRadius="16dp"
-                          app:cardElevation="2dp"
-                          app:strokeWidth="0dp">
-
-                          <LinearLayout
+                          <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardControls"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
-                              android:orientation="horizontal"
-                              android:padding="12dp">
-
-                              <com.google.android.material.button.MaterialButton
-                                  android:id="@+id/startBtn"
-                                  android:layout_width="0dp"
-                                  android:layout_height="wrap_content"
-                                  android:layout_weight="1"
-                                  android:layout_marginEnd="6dp"
-                                  android:text="Старт"
-                                  app:backgroundTint="@color/status_green"
-                                  app:cornerRadius="12dp"/>
-
-                              <com.google.android.material.button.MaterialButton
-                                  android:id="@+id/stopBtn"
-                                  android:layout_width="0dp"
-                                  android:layout_height="wrap_content"
-                                  android:layout_weight="1"
-                                  android:layout_marginStart="6dp"
-                                  android:layout_marginEnd="6dp"
-                                  android:text="Стоп"
-                                  app:backgroundTint="@color/status_red"
-                                  app:cornerRadius="12dp"/>
-
-                              <com.google.android.material.button.MaterialButton
-                                  android:id="@+id/flushBtn"
-                                  android:layout_width="0dp"
-                                  android:layout_height="wrap_content"
-                                  android:layout_weight="1"
-                                  android:layout_marginStart="6dp"
-                                  android:text="Промывка"
-                                  app:cornerRadius="12dp"/>
-                          </LinearLayout>
-                      </com.google.android.material.card.MaterialCardView>
-
-                      <com.google.android.material.card.MaterialCardView
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:layout_marginBottom="16dp"
-                          app:cardCornerRadius="16dp"
-                          app:cardElevation="2dp"
-                          app:strokeWidth="0dp">
-
-                          <LinearLayout
-                              android:layout_width="match_parent"
-                              android:layout_height="wrap_content"
-                              android:orientation="vertical"
-                              android:padding="20dp">
-
-                              <TextView
-                                  android:layout_width="wrap_content"
-                                  android:layout_height="wrap_content"
-                                  android:text="Ресурс фильтров"
-                                  android:textAppearance="?attr/textAppearanceTitleMedium"
-                                  android:textColor="?attr/colorOnSurface"/>
+                              android:layout_marginBottom="16dp"
+                              app:cardCornerRadius="16dp"
+                              app:cardElevation="2dp"
+                              app:strokeWidth="0dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
                                   android:layout_height="wrap_content"
-                                  android:layout_marginTop="16dp"
                                   android:orientation="horizontal"
-                                  android:gravity="center_vertical">
-                                  <TextView
-                                      android:layout_width="52dp"
-                                      android:layout_height="wrap_content"
-                                      android:text="PP"
-                                      android:textSize="14sp"
-                                      android:textStyle="bold"/>
-                                  <com.google.android.material.progressindicator.LinearProgressIndicator
-                                      android:id="@+id/ppBar"
-                                      android:layout_width="0dp"
-                                      android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:max="100"
-                                      app:trackCornerRadius="6dp"
-                                      app:trackThickness="10dp"/>
-                                  <TextView
-                                      android:id="@+id/ppPct"
-                                      android:layout_width="110dp"
-                                      android:layout_height="wrap_content"
-                                      android:gravity="end"
-                                      android:text="0%"
-                                      android:textSize="13sp"/>
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/ppReset"
-                                      style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                                      android:layout_width="wrap_content"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginStart="4dp"
-                                      android:contentDescription="Сброс PP"
-                                      app:icon="@android:drawable/ic_menu_revert"/>
-                              </LinearLayout>
-
-                              <LinearLayout
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="10dp"
-                                  android:orientation="horizontal"
-                                  android:gravity="center_vertical">
-                                  <TextView
-                                      android:layout_width="52dp"
-                                      android:layout_height="wrap_content"
-                                      android:text="UDF"
-                                      android:textSize="14sp"
-                                      android:textStyle="bold"/>
-                                  <com.google.android.material.progressindicator.LinearProgressIndicator
-                                      android:id="@+id/udfBar"
-                                      android:layout_width="0dp"
-                                      android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:max="100"
-                                      app:trackCornerRadius="6dp"
-                                      app:trackThickness="10dp"/>
-                                  <TextView
-                                      android:id="@+id/udfPct"
-                                      android:layout_width="110dp"
-                                      android:layout_height="wrap_content"
-                                      android:gravity="end"
-                                      android:text="0%"
-                                      android:textSize="13sp"/>
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/udfReset"
-                                      style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                                      android:layout_width="wrap_content"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginStart="4dp"
-                                      android:contentDescription="Сброс UDF"
-                                      app:icon="@android:drawable/ic_menu_revert"/>
-                              </LinearLayout>
-
-                              <LinearLayout
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="10dp"
-                                  android:orientation="horizontal"
-                                  android:gravity="center_vertical">
-                                  <TextView
-                                      android:layout_width="52dp"
-                                      android:layout_height="wrap_content"
-                                      android:text="CTO"
-                                      android:textSize="14sp"
-                                      android:textStyle="bold"/>
-                                  <com.google.android.material.progressindicator.LinearProgressIndicator
-                                      android:id="@+id/ctoBar"
-                                      android:layout_width="0dp"
-                                      android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:max="100"
-                                      app:trackCornerRadius="6dp"
-                                      app:trackThickness="10dp"/>
-                                  <TextView
-                                      android:id="@+id/ctoPct"
-                                      android:layout_width="110dp"
-                                      android:layout_height="wrap_content"
-                                      android:gravity="end"
-                                      android:text="0%"
-                                      android:textSize="13sp"/>
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/ctoReset"
-                                      style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                                      android:layout_width="wrap_content"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginStart="4dp"
-                                      android:contentDescription="Сброс CTO"
-                                      app:icon="@android:drawable/ic_menu_revert"/>
-                              </LinearLayout>
-
-                              <LinearLayout
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="10dp"
-                                  android:orientation="horizontal"
-                                  android:gravity="center_vertical">
-                                  <TextView
-                                      android:layout_width="52dp"
-                                      android:layout_height="wrap_content"
-                                      android:text="MEMB"
-                                      android:textSize="14sp"
-                                      android:textStyle="bold"/>
-                                  <com.google.android.material.progressindicator.LinearProgressIndicator
-                                      android:id="@+id/membBar"
-                                      android:layout_width="0dp"
-                                      android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:max="100"
-                                      app:trackCornerRadius="6dp"
-                                      app:trackThickness="10dp"/>
-                                  <TextView
-                                      android:id="@+id/membPct"
-                                      android:layout_width="110dp"
-                                      android:layout_height="wrap_content"
-                                      android:gravity="end"
-                                      android:text="0%"
-                                      android:textSize="13sp"/>
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/membReset"
-                                      style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
-                                      android:layout_width="wrap_content"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginStart="4dp"
-                                      android:contentDescription="Сброс мембраны"
-                                      app:icon="@android:drawable/ic_menu_revert"/>
-                              </LinearLayout>
-                          </LinearLayout>
-                      </com.google.android.material.card.MaterialCardView>
-
-                      <com.google.android.material.card.MaterialCardView
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:layout_marginBottom="16dp"
-                          app:cardCornerRadius="16dp"
-                          app:cardElevation="2dp"
-                          app:strokeWidth="0dp">
-
-                          <LinearLayout
-                              android:layout_width="match_parent"
-                              android:layout_height="wrap_content"
-                              android:orientation="vertical"
-                              android:padding="20dp">
-
-                              <TextView
-                                  android:layout_width="wrap_content"
-                                  android:layout_height="wrap_content"
-                                  android:text="Калибровка"
-                                  android:textAppearance="?attr/textAppearanceTitleMedium"
-                                  android:textColor="?attr/colorOnSurface"/>
-
-                              <LinearLayout
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="12dp"
-                                  android:orientation="horizontal">
+                                  android:padding="12dp">
 
                                   <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/calTdsInBtn"
-                                      style="@style/Widget.Material3.Button.OutlinedButton"
+                                      android:id="@+id/startBtn"
                                       android:layout_width="0dp"
                                       android:layout_height="wrap_content"
                                       android:layout_weight="1"
                                       android:layout_marginEnd="6dp"
-                                      android:text="TDS вход"
+                                      android:text="Старт"
+                                      app:backgroundTint="@color/status_green"
                                       app:cornerRadius="12dp"/>
 
                                   <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/calTdsOutBtn"
-                                      style="@style/Widget.Material3.Button.OutlinedButton"
+                                      android:id="@+id/stopBtn"
                                       android:layout_width="0dp"
                                       android:layout_height="wrap_content"
                                       android:layout_weight="1"
                                       android:layout_marginStart="6dp"
-                                      android:text="TDS выход"
+                                      android:layout_marginEnd="6dp"
+                                      android:text="Стоп"
+                                      app:backgroundTint="@color/status_red"
+                                      app:cornerRadius="12dp"/>
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/flushBtn"
+                                      android:layout_width="0dp"
+                                      android:layout_height="wrap_content"
+                                      android:layout_weight="1"
+                                      android:layout_marginStart="6dp"
+                                      android:text="Промывка"
                                       app:cornerRadius="12dp"/>
                               </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardResource"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginBottom="16dp"
+                              app:cardCornerRadius="16dp"
+                              app:cardElevation="2dp"
+                              app:strokeWidth="0dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
                                   android:layout_height="wrap_content"
-                                  android:layout_marginTop="8dp"
-                                  android:orientation="horizontal">
+                                  android:orientation="vertical"
+                                  android:padding="20dp">
 
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/calFlowInBtn"
-                                      style="@style/Widget.Material3.Button.OutlinedButton"
-                                      android:layout_width="0dp"
+                                  <TextView
+                                      android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:layout_marginEnd="6dp"
-                                      android:text="Расход. вход"
-                                      app:cornerRadius="12dp"/>
+                                      android:text="Ресурс фильтров"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface"/>
 
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/calFlowOutBtn"
-                                      style="@style/Widget.Material3.Button.OutlinedButton"
-                                      android:layout_width="0dp"
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
-                                      android:layout_weight="1"
-                                      android:layout_marginStart="6dp"
-                                      android:text="Расход. выход"
-                                      app:cornerRadius="12dp"/>
+                                      android:layout_marginTop="16dp"
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+                                      <TextView
+                                          android:layout_width="52dp"
+                                          android:layout_height="wrap_content"
+                                          android:text="PP"
+                                          android:textSize="14sp"
+                                          android:textStyle="bold"/>
+                                      <com.google.android.material.progressindicator.LinearProgressIndicator
+                                          android:id="@+id/ppBar"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:max="100"
+                                          app:trackCornerRadius="6dp"
+                                          app:trackThickness="10dp"/>
+                                      <TextView
+                                          android:id="@+id/ppPct"
+                                          android:layout_width="110dp"
+                                          android:layout_height="wrap_content"
+                                          android:gravity="end"
+                                          android:text="0%"
+                                          android:textSize="13sp"/>
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/ppReset"
+                                          style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:layout_marginStart="4dp"
+                                          android:contentDescription="Сброс PP"
+                                          app:icon="@android:drawable/ic_menu_revert"/>
+                                  </LinearLayout>
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="10dp"
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+                                      <TextView
+                                          android:layout_width="52dp"
+                                          android:layout_height="wrap_content"
+                                          android:text="UDF"
+                                          android:textSize="14sp"
+                                          android:textStyle="bold"/>
+                                      <com.google.android.material.progressindicator.LinearProgressIndicator
+                                          android:id="@+id/udfBar"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:max="100"
+                                          app:trackCornerRadius="6dp"
+                                          app:trackThickness="10dp"/>
+                                      <TextView
+                                          android:id="@+id/udfPct"
+                                          android:layout_width="110dp"
+                                          android:layout_height="wrap_content"
+                                          android:gravity="end"
+                                          android:text="0%"
+                                          android:textSize="13sp"/>
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/udfReset"
+                                          style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:layout_marginStart="4dp"
+                                          android:contentDescription="Сброс UDF"
+                                          app:icon="@android:drawable/ic_menu_revert"/>
+                                  </LinearLayout>
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="10dp"
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+                                      <TextView
+                                          android:layout_width="52dp"
+                                          android:layout_height="wrap_content"
+                                          android:text="CTO"
+                                          android:textSize="14sp"
+                                          android:textStyle="bold"/>
+                                      <com.google.android.material.progressindicator.LinearProgressIndicator
+                                          android:id="@+id/ctoBar"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:max="100"
+                                          app:trackCornerRadius="6dp"
+                                          app:trackThickness="10dp"/>
+                                      <TextView
+                                          android:id="@+id/ctoPct"
+                                          android:layout_width="110dp"
+                                          android:layout_height="wrap_content"
+                                          android:gravity="end"
+                                          android:text="0%"
+                                          android:textSize="13sp"/>
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/ctoReset"
+                                          style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:layout_marginStart="4dp"
+                                          android:contentDescription="Сброс CTO"
+                                          app:icon="@android:drawable/ic_menu_revert"/>
+                                  </LinearLayout>
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="10dp"
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+                                      <TextView
+                                          android:layout_width="52dp"
+                                          android:layout_height="wrap_content"
+                                          android:text="MEMB"
+                                          android:textSize="14sp"
+                                          android:textStyle="bold"/>
+                                      <com.google.android.material.progressindicator.LinearProgressIndicator
+                                          android:id="@+id/membBar"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:max="100"
+                                          app:trackCornerRadius="6dp"
+                                          app:trackThickness="10dp"/>
+                                      <TextView
+                                          android:id="@+id/membPct"
+                                          android:layout_width="110dp"
+                                          android:layout_height="wrap_content"
+                                          android:gravity="end"
+                                          android:text="0%"
+                                          android:textSize="13sp"/>
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/membReset"
+                                          style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:layout_marginStart="4dp"
+                                          android:contentDescription="Сброс мембраны"
+                                          app:icon="@android:drawable/ic_menu_revert"/>
+                                  </LinearLayout>
                               </LinearLayout>
-                          </LinearLayout>
-                      </com.google.android.material.card.MaterialCardView>
+                          </com.google.android.material.card.MaterialCardView>
 
-                      <com.google.android.material.card.MaterialCardView
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          app:cardCornerRadius="16dp"
-                          app:cardElevation="2dp"
-                          app:strokeWidth="0dp">
-
-                          <LinearLayout
+                          <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardCalibration"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
-                              android:orientation="vertical"
-                              android:padding="20dp">
+                              android:layout_marginBottom="16dp"
+                              app:cardCornerRadius="16dp"
+                              app:cardElevation="2dp"
+                              app:strokeWidth="0dp">
 
-                              <TextView
-                                  android:layout_width="wrap_content"
-                                  android:layout_height="wrap_content"
-                                  android:text="WiFi и OTA"
-                                  android:textAppearance="?attr/textAppearanceTitleMedium"
-                                  android:textColor="?attr/colorOnSurface"/>
-
-                              <com.google.android.material.button.MaterialButton
-                                  android:id="@+id/wifiBtn"
-                                  style="@style/Widget.Material3.Button.TonalButton"
+                              <LinearLayout
                                   android:layout_width="match_parent"
                                   android:layout_height="wrap_content"
-                                  android:layout_marginTop="12dp"
-                                  android:text="Настроить WiFi"
-                                  app:cornerRadius="12dp"/>
+                                  android:orientation="vertical"
+                                  android:padding="20dp">
 
-                              <TextView
-                                  android:id="@+id/ipText"
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Калибровка"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface"/>
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="12dp"
+                                      android:orientation="horizontal">
+
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/calTdsInBtn"
+                                          style="@style/Widget.Material3.Button.OutlinedButton"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:layout_marginEnd="6dp"
+                                          android:text="TDS вход"
+                                          app:cornerRadius="12dp"/>
+
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/calTdsOutBtn"
+                                          style="@style/Widget.Material3.Button.OutlinedButton"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:layout_marginStart="6dp"
+                                          android:text="TDS выход"
+                                          app:cornerRadius="12dp"/>
+                                  </LinearLayout>
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="8dp"
+                                      android:orientation="horizontal">
+
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/calFlowInBtn"
+                                          style="@style/Widget.Material3.Button.OutlinedButton"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:layout_marginEnd="6dp"
+                                          android:text="Расход. вход"
+                                          app:cornerRadius="12dp"/>
+
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/calFlowOutBtn"
+                                          style="@style/Widget.Material3.Button.OutlinedButton"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:layout_marginStart="6dp"
+                                          android:text="Расход. выход"
+                                          app:cornerRadius="12dp"/>
+                                  </LinearLayout>
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardWifi"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              app:cardCornerRadius="16dp"
+                              app:cardElevation="2dp"
+                              app:strokeWidth="0dp">
+
+                              <LinearLayout
                                   android:layout_width="match_parent"
                                   android:layout_height="wrap_content"
-                                  android:layout_marginTop="8dp"
-                                  android:text="IP: не подключено"
-                                  android:textSize="13sp"
-                                  android:textColor="?attr/colorOnSurfaceVariant"/>
+                                  android:orientation="vertical"
+                                  android:padding="20dp">
 
-                              <com.google.android.material.button.MaterialButton
-                                  android:id="@+id/otaBtn"
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:layout_marginTop="8dp"
-                                  android:text="OTA обновление"
-                                  android:enabled="false"
-                                  app:cornerRadius="12dp"/>
-                          </LinearLayout>
-                      </com.google.android.material.card.MaterialCardView>
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="WiFi и OTA"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface"/>
 
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/wifiBtn"
+                                      style="@style/Widget.Material3.Button.TonalButton"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="12dp"
+                                      android:text="Настроить WiFi"
+                                      app:cornerRadius="12dp"/>
+
+                                  <TextView
+                                      android:id="@+id/ipText"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="8dp"
+                                      android:text="IP: не подключено"
+                                      android:textSize="13sp"
+                                      android:textColor="?attr/colorOnSurfaceVariant"/>
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/otaBtn"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="8dp"
+                                      android:text="OTA обновление"
+                                      android:enabled="false"
+                                      app:cornerRadius="12dp"/>
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                      </LinearLayout>
                   </LinearLayout>
               </androidx.core.widget.NestedScrollView>
           </LinearLayout>
@@ -732,26 +756,36 @@ jobs:
           import android.bluetooth.*
           import android.bluetooth.le.ScanCallback
           import android.bluetooth.le.ScanResult
+          import android.content.BroadcastReceiver
           import android.content.Context
           import android.content.Intent
+          import android.content.IntentFilter
           import android.content.pm.PackageManager
           import android.content.res.ColorStateList
           import android.graphics.Color
           import android.graphics.drawable.GradientDrawable
           import android.net.Uri
+          import android.net.wifi.WifiManager
           import android.os.Build
           import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
           import android.text.InputType
+          import android.view.Gravity
           import android.view.View
+          import android.widget.CheckBox
           import android.widget.EditText
           import android.widget.LinearLayout
+          import android.widget.ScrollView
           import android.widget.TextView
           import android.widget.Toast
           import androidx.appcompat.app.AlertDialog
           import androidx.appcompat.app.AppCompatActivity
           import androidx.core.app.ActivityCompat
           import androidx.core.app.NotificationCompat
+          import androidx.core.content.ContextCompat
           import com.google.android.material.button.MaterialButton
+          import com.google.android.material.card.MaterialCardView
           import com.google.android.material.progressindicator.LinearProgressIndicator
           import org.json.JSONObject
           import java.util.UUID
@@ -779,6 +813,13 @@ jobs:
               private lateinit var errorText: TextView
               private lateinit var warnText: TextView
 
+              private lateinit var cardsContainer: LinearLayout
+              private lateinit var cardStatus: MaterialCardView
+              private lateinit var cardControls: MaterialCardView
+              private lateinit var cardResource: MaterialCardView
+              private lateinit var cardCalibration: MaterialCardView
+              private lateinit var cardWifi: MaterialCardView
+
               private lateinit var ppBar: LinearProgressIndicator
               private lateinit var ppPct: TextView
               private lateinit var udfBar: LinearProgressIndicator
@@ -797,10 +838,22 @@ jobs:
               private var calFlowPulses: Int = 0
               private val warned = mutableSetOf<String>()
 
+              private val sectionTitles = linkedMapOf(
+                  "status"      to "Статус системы",
+                  "controls"    to "Управление (Старт/Стоп)",
+                  "resource"    to "Ресурс фильтров",
+                  "calibration" to "Калибровка",
+                  "wifi"        to "WiFi и OTA"
+              )
+              private val defaultOrder = "status,controls,resource,calibration,wifi"
+
               companion object {
                   const val CHANNEL_ID = "ro_alerts"
                   const val NOTIF_ID   = 1001
+                  const val UI_PREFS   = "ro_ui_prefs"
               }
+
+              private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
@@ -815,6 +868,13 @@ jobs:
                   effText       = findViewById(R.id.effText)
                   errorText     = findViewById(R.id.errorText)
                   warnText      = findViewById(R.id.warnText)
+
+                  cardsContainer  = findViewById(R.id.cardsContainer)
+                  cardStatus      = findViewById(R.id.cardStatus)
+                  cardControls    = findViewById(R.id.cardControls)
+                  cardResource    = findViewById(R.id.cardResource)
+                  cardCalibration = findViewById(R.id.cardCalibration)
+                  cardWifi        = findViewById(R.id.cardWifi)
 
                   ppBar   = findViewById(R.id.ppBar);   ppPct   = findViewById(R.id.ppPct)
                   udfBar  = findViewById(R.id.udfBar);  udfPct  = findViewById(R.id.udfPct)
@@ -844,8 +904,136 @@ jobs:
                   findViewById<MaterialButton>(R.id.wifiBtn).setOnClickListener { showWifiDialog() }
                   otaBtn.setOnClickListener { openOtaPage() }
 
+                  findViewById<View>(R.id.btnSettings).setOnClickListener { showSettingsDialog() }
+
+                  applyLayoutSettings()
                   createNotificationChannel()
                   requestPermissions()
+              }
+
+              private fun applyLayoutSettings() {
+                  val prefs = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+                  val saved = prefs.getString("order", defaultOrder) ?: defaultOrder
+                  val order = saved.split(",").filter { it in sectionTitles }.toMutableList()
+                  for (k in sectionTitles.keys) if (k !in order) order.add(k)
+
+                  val map = mapOf(
+                      "status" to cardStatus,
+                      "controls" to cardControls,
+                      "resource" to cardResource,
+                      "calibration" to cardCalibration,
+                      "wifi" to cardWifi
+                  )
+
+                  cardsContainer.removeAllViews()
+                  for (key in order) {
+                      val card = map[key] ?: continue
+                      val visible = prefs.getBoolean("vis_$key", true)
+                      card.visibility = if (visible) View.VISIBLE else View.GONE
+                      card.layoutParams = LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT,
+                          LinearLayout.LayoutParams.WRAP_CONTENT
+                      ).apply { bottomMargin = dp(16) }
+                      cardsContainer.addView(card)
+                  }
+              }
+
+              private fun showSettingsDialog() {
+                  val prefs = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+                  val saved = prefs.getString("order", defaultOrder) ?: defaultOrder
+                  val order = saved.split(",").filter { it in sectionTitles }.toMutableList()
+                  for (k in sectionTitles.keys) if (k !in order) order.add(k)
+
+                  val visibleMap = mutableMapOf<String, Boolean>()
+                  for (k in sectionTitles.keys) visibleMap[k] = prefs.getBoolean("vis_$k", true)
+
+                  val container = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL
+                      setPadding(dp(20), dp(10), dp(20), dp(10))
+                  }
+                  val scroll = ScrollView(this).apply { addView(container) }
+
+                  fun renderRows() {
+                      container.removeAllViews()
+                      order.forEachIndexed { idx, key ->
+                          val row = LinearLayout(this).apply {
+                              orientation = LinearLayout.HORIZONTAL
+                              gravity = Gravity.CENTER_VERTICAL
+                              setPadding(0, dp(8), 0, dp(8))
+                          }
+
+                          val cb = CheckBox(this).apply {
+                              isChecked = visibleMap[key] ?: true
+                              setOnCheckedChangeListener { _, checked -> visibleMap[key] = checked }
+                          }
+
+                          val title = TextView(this).apply {
+                              text = sectionTitles[key] ?: key
+                              textSize = 15f
+                              layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                          }
+
+                          val btnUp = TextView(this).apply {
+                              text = "▲"
+                              textSize = 18f
+                              setPadding(dp(12), dp(4), dp(12), dp(4))
+                              alpha = if (idx > 0) 1f else 0.3f
+                              isEnabled = idx > 0
+                              setOnClickListener {
+                                  if (idx > 0) {
+                                      val tmp = order[idx - 1]
+                                      order[idx - 1] = order[idx]
+                                      order[idx] = tmp
+                                      renderRows()
+                                  }
+                              }
+                          }
+
+                          val btnDown = TextView(this).apply {
+                              text = "▼"
+                              textSize = 18f
+                              setPadding(dp(12), dp(4), dp(12), dp(4))
+                              alpha = if (idx < order.size - 1) 1f else 0.3f
+                              isEnabled = idx < order.size - 1
+                              setOnClickListener {
+                                  if (idx < order.size - 1) {
+                                      val tmp = order[idx + 1]
+                                      order[idx + 1] = order[idx]
+                                      order[idx] = tmp
+                                      renderRows()
+                                  }
+                              }
+                          }
+
+                          row.addView(cb)
+                          row.addView(title)
+                          row.addView(btnUp)
+                          row.addView(btnDown)
+                          container.addView(row)
+                      }
+                  }
+
+                  renderRows()
+
+                  AlertDialog.Builder(this)
+                      .setTitle("Настройки главного экрана")
+                      .setView(scroll)
+                      .setPositiveButton("Применить") { _, _ ->
+                          val editor = prefs.edit()
+                          editor.putString("order", order.joinToString(","))
+                          for ((k, v) in visibleMap) editor.putBoolean("vis_$k", v)
+                          editor.apply()
+                          applyLayoutSettings()
+                      }
+                      .setNeutralButton("Сброс") { _, _ ->
+                          val editor = prefs.edit()
+                          editor.putString("order", defaultOrder)
+                          for (k in sectionTitles.keys) editor.putBoolean("vis_$k", true)
+                          editor.apply()
+                          applyLayoutSettings()
+                      }
+                      .setNegativeButton("Отмена", null)
+                      .show()
               }
 
               private fun requestPermissions() {
@@ -854,12 +1042,14 @@ jobs:
                       list += Manifest.permission.BLUETOOTH_SCAN
                       list += Manifest.permission.BLUETOOTH_CONNECT
                   } else {
-                      list += Manifest.permission.ACCESS_FINE_LOCATION
                       list += Manifest.permission.BLUETOOTH
                       list += Manifest.permission.BLUETOOTH_ADMIN
                   }
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      list += Manifest.permission.NEARBY_WIFI_DEVICES
                       list += Manifest.permission.POST_NOTIFICATIONS
+                  } else {
+                      list += Manifest.permission.ACCESS_FINE_LOCATION
                   }
                   ActivityCompat.requestPermissions(this, list.toTypedArray(), 1)
               }
@@ -1064,17 +1254,104 @@ jobs:
                       .show()
               }
 
+              private fun scanWifiNetworks(onSelected: (String) -> Unit) {
+                  val neededPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                      Manifest.permission.NEARBY_WIFI_DEVICES
+                  else
+                      Manifest.permission.ACCESS_FINE_LOCATION
+
+                  if (ActivityCompat.checkSelfPermission(this, neededPerm) != PackageManager.PERMISSION_GRANTED) {
+                      ActivityCompat.requestPermissions(this, arrayOf(neededPerm), 2)
+                      Toast.makeText(this, "Разрешите доступ к Wi-Fi/геолокации и нажмите «Найти сети» ещё раз", Toast.LENGTH_LONG).show()
+                      return
+                  }
+
+                  val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                  if (!wifiManager.isWifiEnabled) {
+                      Toast.makeText(this, "Включите Wi-Fi на телефоне для поиска сетей", Toast.LENGTH_LONG).show()
+                  }
+
+                  val progressDialog = AlertDialog.Builder(this)
+                      .setMessage("Поиск сетей WiFi...")
+                      .setCancelable(true)
+                      .show()
+
+                  var receiver: BroadcastReceiver? = null
+                  var handled = false
+
+                  fun finishWithResults() {
+                      if (handled) return
+                      handled = true
+                      try {
+                          if (receiver != null) unregisterReceiver(receiver)
+                      } catch (_: Exception) {}
+                      progressDialog.dismiss()
+
+                      val networks = wifiManager.scanResults
+                          .filter { !it.SSID.isNullOrBlank() && it.SSID != "<unknown ssid>" }
+                          .groupBy { it.SSID }
+                          .map { (ssid, list) -> ssid to (list.maxOfOrNull { it.level } ?: -100) }
+                          .sortedByDescending { it.second }
+                          .map { it.first }
+
+                      if (networks.isEmpty()) {
+                          AlertDialog.Builder(this)
+                              .setTitle("Сети не найдены")
+                              .setMessage("Убедитесь, что Wi-Fi включён (и геолокация включена на Android <13). Можно ввести SSID вручную.")
+                              .setPositiveButton("OK", null)
+                              .show()
+                      } else {
+                          AlertDialog.Builder(this)
+                              .setTitle("Выберите сеть WiFi")
+                              .setItems(networks.toTypedArray()) { _, which ->
+                                  onSelected(networks[which])
+                              }
+                              .setNegativeButton("Отмена", null)
+                              .show()
+                      }
+                  }
+
+                  receiver = object : BroadcastReceiver() {
+                      override fun onReceive(context: Context?, intent: Intent?) {
+                          finishWithResults()
+                      }
+                  }
+                  val filter = IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
+                  ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+
+                  try {
+                      wifiManager.startScan()
+                  } catch (_: SecurityException) {
+                      finishWithResults()
+                      return
+                  }
+
+                  Handler(Looper.getMainLooper()).postDelayed({
+                      finishWithResults()
+                  }, 4000)
+              }
+
               private fun showWifiDialog() {
                   val layout = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
                       setPadding(60, 30, 60, 10)
                   }
-                  val ssidInput = EditText(this).apply { hint = "SSID" }
+                  val ssidInput = EditText(this).apply { hint = "SSID (или нажмите «Найти сети»)" }
+                  val scanBtn = MaterialButton(this).apply {
+                      text = "🔍 Найти сети WiFi"
+                      setOnClickListener {
+                          scanWifiNetworks { ssid ->
+                              if (ssid.isNotEmpty()) ssidInput.setText(ssid)
+                          }
+                      }
+                  }
                   val passInput = EditText(this).apply {
                       hint = "Пароль"
                       inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                   }
-                  layout.addView(ssidInput); layout.addView(passInput)
+                  layout.addView(ssidInput)
+                  layout.addView(scanBtn)
+                  layout.addView(passInput)
 
                   AlertDialog.Builder(this)
                       .setTitle("Настройка WiFi")
@@ -1207,7 +1484,7 @@ jobs:
                       pct >= 85  -> Color.parseColor("#EF6C00")
                       else       -> Color.parseColor("#2E7D32")
                   }
-                  pb.setIndicatorColor(ColorStateList.valueOf(color))
+                  pb.setIndicatorColor(color)
 
                   tv.text = "$pct% (${volL.roundToInt()} л)"
                   tv.setTextColor(color)
@@ -1226,12 +1503,10 @@ jobs:
           EOF_KT
 
       - name: Build Debug APK
-        run: |
-         sed -i 's/pb.setIndicatorColor(ColorStateList.valueOf(color))/pb.setIndicatorColor(color)/' app/src/main/java/com/example/rocontroller/MainActivity.kt
-         gradle assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-         name: ro-controller-full-apk
-         path: app/build/outputs/apk/debug/*.apk
+          name: ro-controller-settings-apk
+          path: app/build/outputs/apk/debug/*.apk
