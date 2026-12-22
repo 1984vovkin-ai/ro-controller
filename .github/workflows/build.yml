@@ -1714,7 +1714,7 @@ jobs:
                   }
               }
 
-    private fun setBar(pb: LinearProgressIndicator, tv: TextView, pct: Int, volL: Double) {
+      private fun setBar(pb:LinearProgressIndicator, tv:TextView, pct:Int, volL: Double) {
         val clamped = pct.coerceIn(0, 100)
         pb.setProgressCompat(clamped, false)
         val color = when {
