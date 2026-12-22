@@ -84,8 +84,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 5
-                  versionName "5.1"
+                  versionCode 6
+                  versionName "6.0"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -107,10 +107,6 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
               <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
-              <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
-              <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
-              <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation"/>
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32"/>
               <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
               <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -414,14 +410,25 @@ jobs:
                                   android:layout_width="match_parent"
                                   android:layout_height="wrap_content"
                                   android:orientation="horizontal"
-                                  android:padding="12dp">
+                                  android:padding="10dp">
 
                                   <com.google.android.material.button.MaterialButton
                                       android:id="@+id/startBtn"
                                       android:layout_width="0dp"
-                                      android:layout_height="wrap_content"
+                                      android:layout_height="48dp"
                                       android:layout_weight="1"
-                                      android:layout_marginEnd="6dp"
+                                      android:layout_marginEnd="4dp"
+                                      android:paddingLeft="2dp"
+                                      android:paddingRight="2dp"
+                                      android:paddingStart="2dp"
+                                      android:paddingEnd="2dp"
+                                      android:insetLeft="0dp"
+                                      android:insetRight="0dp"
+                                      android:minWidth="0dp"
+                                      android:maxLines="1"
+                                      android:letterSpacing="0"
+                                      android:textSize="13sp"
+                                      android:gravity="center"
                                       android:text="Старт"
                                       app:backgroundTint="@color/status_green"
                                       app:cornerRadius="12dp"/>
@@ -429,10 +436,21 @@ jobs:
                                   <com.google.android.material.button.MaterialButton
                                       android:id="@+id/stopBtn"
                                       android:layout_width="0dp"
-                                      android:layout_height="wrap_content"
+                                      android:layout_height="48dp"
                                       android:layout_weight="1"
-                                      android:layout_marginStart="6dp"
-                                      android:layout_marginEnd="6dp"
+                                      android:layout_marginStart="4dp"
+                                      android:layout_marginEnd="4dp"
+                                      android:paddingLeft="2dp"
+                                      android:paddingRight="2dp"
+                                      android:paddingStart="2dp"
+                                      android:paddingEnd="2dp"
+                                      android:insetLeft="0dp"
+                                      android:insetRight="0dp"
+                                      android:minWidth="0dp"
+                                      android:maxLines="1"
+                                      android:letterSpacing="0"
+                                      android:textSize="13sp"
+                                      android:gravity="center"
                                       android:text="Стоп"
                                       app:backgroundTint="@color/status_red"
                                       app:cornerRadius="12dp"/>
@@ -440,9 +458,20 @@ jobs:
                                   <com.google.android.material.button.MaterialButton
                                       android:id="@+id/flushBtn"
                                       android:layout_width="0dp"
-                                      android:layout_height="wrap_content"
+                                      android:layout_height="48dp"
                                       android:layout_weight="1"
-                                      android:layout_marginStart="6dp"
+                                      android:layout_marginStart="4dp"
+                                      android:paddingLeft="2dp"
+                                      android:paddingRight="2dp"
+                                      android:paddingStart="2dp"
+                                      android:paddingEnd="2dp"
+                                      android:insetLeft="0dp"
+                                      android:insetRight="0dp"
+                                      android:minWidth="0dp"
+                                      android:maxLines="1"
+                                      android:letterSpacing="0"
+                                      android:textSize="13sp"
+                                      android:gravity="center"
                                       android:text="Промывка"
                                       app:cornerRadius="12dp"/>
                               </LinearLayout>
@@ -783,21 +812,15 @@ jobs:
           import android.bluetooth.*
           import android.bluetooth.le.ScanCallback
           import android.bluetooth.le.ScanResult
-          import android.content.BroadcastReceiver
           import android.content.Context
           import android.content.Intent
-          import android.content.IntentFilter
           import android.content.pm.PackageManager
           import android.content.res.ColorStateList
           import android.graphics.Color
           import android.graphics.drawable.GradientDrawable
           import android.net.Uri
-          import android.net.wifi.WifiManager
           import android.os.Build
           import android.os.Bundle
-          import android.os.Handler
-          import android.os.Looper
-          import android.provider.Settings
           import android.text.InputType
           import android.view.Gravity
           import android.view.View
@@ -811,7 +834,6 @@ jobs:
           import androidx.appcompat.app.AppCompatActivity
           import androidx.core.app.ActivityCompat
           import androidx.core.app.NotificationCompat
-          import androidx.core.content.ContextCompat
           import com.google.android.material.button.MaterialButton
           import com.google.android.material.card.MaterialCardView
           import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -873,7 +895,8 @@ jobs:
               private var calFlowPulses: Int = 0
               private val warned = mutableSetOf<String>()
 
-              private var pendingWifiScan: (() -> Unit)? = null
+              private var awaitingWifiList = false
+              private var onWifiListReady: ((List<String>) -> Unit)? = null
 
               private val sectionTitles = linkedMapOf(
                   "status"      to "Статус системы",
@@ -889,7 +912,6 @@ jobs:
                   const val NOTIF_ID   = 1001
                   const val UI_PREFS   = "ro_ui_prefs"
                   const val REQ_BT     = 1
-                  const val REQ_WIFI   = 2
               }
 
               private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -1189,28 +1211,9 @@ jobs:
                       list += Manifest.permission.BLUETOOTH_ADMIN
                   }
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                      list += Manifest.permission.NEARBY_WIFI_DEVICES
                       list += Manifest.permission.POST_NOTIFICATIONS
-                  } else {
-                      list += Manifest.permission.ACCESS_FINE_LOCATION
                   }
                   ActivityCompat.requestPermissions(this, list.toTypedArray(), REQ_BT)
-              }
-
-              override fun onRequestPermissionsResult(
-                  requestCode: Int,
-                  permissions: Array<out String>,
-                  grantResults: IntArray
-              ) {
-                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-                  if (requestCode == REQ_WIFI) {
-                      if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                          pendingWifiScan?.invoke()
-                      } else {
-                          Toast.makeText(this, "Без разрешения на Wi-Fi поиск сетей невозможен", Toast.LENGTH_LONG).show()
-                      }
-                      pendingWifiScan = null
-                  }
               }
 
               private fun createNotificationChannel() {
@@ -1413,115 +1416,6 @@ jobs:
                       .show()
               }
 
-              private fun scanWifiNetworks(onSelected: (String) -> Unit) {
-                  val neededPerm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                      Manifest.permission.NEARBY_WIFI_DEVICES
-                  else
-                      Manifest.permission.ACCESS_FINE_LOCATION
-
-                  if (ActivityCompat.checkSelfPermission(this, neededPerm) != PackageManager.PERMISSION_GRANTED) {
-                      pendingWifiScan = { scanWifiNetworks(onSelected) }
-                      ActivityCompat.requestPermissions(this, arrayOf(neededPerm), REQ_WIFI)
-                      return
-                  }
-
-                  val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-
-                  if (!wifiManager.isWifiEnabled) {
-                      AlertDialog.Builder(this)
-                          .setTitle("Wi-Fi выключен")
-                          .setMessage("Для поиска сетей включите Wi-Fi на телефоне. После включения нажмите «Найти сети» ещё раз.")
-                          .setPositiveButton("Открыть настройки Wi-Fi") { _, _ ->
-                              startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
-                          }
-                          .setNegativeButton("Закрыть", null)
-                          .show()
-                      return
-                  }
-
-                  val progressDialog = AlertDialog.Builder(this)
-                      .setMessage("Поиск сетей WiFi...")
-                      .setCancelable(true)
-                      .show()
-
-                  var handled = false
-                  var scanStarted = false
-
-                  val receiver = object : BroadcastReceiver() {
-                      override fun onReceive(context: Context?, intent: Intent?) {
-                          if (handled) return
-                          handled = true
-                          try { unregisterReceiver(this) } catch (_: Exception) {}
-                          progressDialog.dismiss()
-
-                          val found = mutableMapOf<String, Int>()
-
-                          try {
-                              for (r in wifiManager.scanResults) {
-                                  val ssid = r.SSID
-                                  if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
-                                      val prev = found[ssid]
-                                      if (prev == null || r.level > prev) found[ssid] = r.level
-                                  }
-                              }
-                          } catch (_: SecurityException) {}
-
-                          try {
-                              val cur = wifiManager.connectionInfo
-                              if (cur != null) {
-                                  val ssid = cur.ssid?.trim('"')
-                                  if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
-                                      if (!found.containsKey(ssid)) found[ssid] = cur.rssi
-                                  }
-                              }
-                          } catch (_: Exception) {}
-
-                          val networks = found.entries
-                              .sortedByDescending { it.value }
-                              .map { it.key }
-
-                          if (networks.isEmpty()) {
-                              val msg = if (!scanStarted)
-                                  "Система временно ограничила сканирование Wi-Fi. Подождите 30–60 секунд и попробуйте снова, либо введите SSID вручную."
-                              else
-                                  "Сети не найдены. Убедитесь, что Wi-Fi на телефоне включён и рядом есть точка доступа. Можно ввести SSID вручную."
-                              AlertDialog.Builder(this@MainActivity)
-                                  .setTitle("Сети не найдены")
-                                  .setMessage(msg)
-                                  .setPositiveButton("OK", null)
-                                  .show()
-                          } else {
-                              AlertDialog.Builder(this@MainActivity)
-                                  .setTitle("Выберите сеть WiFi")
-                                  .setItems(networks.toTypedArray()) { _, which ->
-                                      onSelected(networks[which])
-                                  }
-                                  .setNegativeButton("Отмена", null)
-                                  .show()
-                          }
-                      }
-                  }
-                  val filter = IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
-                  ContextCompat.registerReceiver(
-                      this,
-                      receiver,
-                      filter,
-                      ContextCompat.RECEIVER_EXPORTED
-                  )
-
-                  scanStarted = try {
-                      wifiManager.startScan()
-                  } catch (_: SecurityException) {
-                      false
-                  }
-
-                  Handler(Looper.getMainLooper()).postDelayed({
-                      if (!handled) {
-                          receiver.onReceive(null, null)
-                      }
-                  }, 3500)
-              }
-
               private fun showWifiDialog() {
                   val layout = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
@@ -1529,11 +1423,31 @@ jobs:
                   }
                   val ssidInput = EditText(this).apply { hint = "SSID (или нажмите «Найти сети»)" }
                   val scanBtn = MaterialButton(this).apply {
-                      text = "🔍 Найти сети WiFi"
+                      text = "🔍 Найти сети WiFi (через ESP32)"
                       setOnClickListener {
-                          scanWifiNetworks { ssid ->
-                              if (ssid.isNotEmpty()) ssidInput.setText(ssid)
+                          awaitingWifiList = true
+                          onWifiListReady = { list ->
+                              if (list.isNotEmpty()) {
+                                  AlertDialog.Builder(this@MainActivity)
+                                      .setTitle("Выберите сеть WiFi")
+                                      .setItems(list.toTypedArray()) { _, which ->
+                                          ssidInput.setText(list[which])
+                                      }
+                                      .setNegativeButton("Отмена", null)
+                                      .show()
+                              } else {
+                                  Toast.makeText(this@MainActivity, "ESP32 не нашёл сети Wi-Fi", Toast.LENGTH_SHORT).show()
+                              }
                           }
+                          sendCommand("SCAN_WIFI")
+                          Toast.makeText(this@MainActivity, "ESP32 сканирует сети...", Toast.LENGTH_SHORT).show()
+                          connectBtn.postDelayed({
+                              if (awaitingWifiList) {
+                                  awaitingWifiList = false
+                                  onWifiListReady?.invoke(emptyList())
+                                  onWifiListReady = null
+                              }
+                          }, 6000)
                       }
                   }
                   val passInput = EditText(this).apply {
@@ -1634,6 +1548,20 @@ jobs:
                           }
                       }
 
+                      if (awaitingWifiList) {
+                          val arr = o.optJSONArray("wifi_list")
+                          if (arr != null && arr.length() > 0) {
+                              val list = mutableListOf<String>()
+                              for (i in 0 until arr.length()) {
+                                  val s = arr.optString(i, "")
+                                  if (s.isNotEmpty()) list.add(s)
+                              }
+                              awaitingWifiList = false
+                              onWifiListReady?.invoke(list)
+                              onWifiListReady = null
+                          }
+                      }
+
                       val ip = o.optString("ip", "")
                       if (ip.isNotEmpty()) {
                           currentIp = ip
@@ -1699,5 +1627,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-v5-apk
+          name: ro-controller-v6-apk
           path: app/build/outputs/apk/debug/*.apk
