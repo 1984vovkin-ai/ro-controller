@@ -78,8 +78,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
-                  versionName "3.0"
+                  versionCode 5
+                  versionName "5.0"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -102,6 +102,7 @@ jobs:
               <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
               <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
               <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+              <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
               <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation"/>
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32"/>
               <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
@@ -628,14 +629,33 @@ jobs:
                                   android:orientation="vertical"
                                   android:padding="20dp">
 
-                                  <TextView
-                                      android:layout_width="wrap_content"
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
-                                      android:text="Калибровка"
-                                      android:textAppearance="?attr/textAppearanceTitleMedium"
-                                      android:textColor="?attr/colorOnSurface"/>
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+
+                                      <TextView
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:text="Калибровка"
+                                          android:textAppearance="?attr/textAppearanceTitleMedium"
+                                          android:textColor="?attr/colorOnSurface"/>
+
+                                      <TextView
+                                          android:id="@+id/tvHideCal"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:padding="6dp"
+                                          android:text="Скрыть"
+                                          android:textColor="?attr/colorPrimary"
+                                          android:textSize="13sp"
+                                          android:textStyle="bold"/>
+                                  </LinearLayout>
 
                                   <LinearLayout
+                                      android:id="@+id/rowCalTds"
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
                                       android:layout_marginTop="12dp"
@@ -663,6 +683,7 @@ jobs:
                                   </LinearLayout>
 
                                   <LinearLayout
+                                      android:id="@+id/rowCalFlow"
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
                                       android:layout_marginTop="8dp"
@@ -770,6 +791,7 @@ jobs:
           import android.os.Bundle
           import android.os.Handler
           import android.os.Looper
+          import android.provider.Settings
           import android.text.InputType
           import android.view.Gravity
           import android.view.View
@@ -820,6 +842,13 @@ jobs:
               private lateinit var cardCalibration: MaterialCardView
               private lateinit var cardWifi: MaterialCardView
 
+              private lateinit var rowCalTds: LinearLayout
+              private lateinit var rowCalFlow: LinearLayout
+              private lateinit var calTdsInBtn: MaterialButton
+              private lateinit var calTdsOutBtn: MaterialButton
+              private lateinit var calFlowInBtn: MaterialButton
+              private lateinit var calFlowOutBtn: MaterialButton
+
               private lateinit var ppBar: LinearProgressIndicator
               private lateinit var ppPct: TextView
               private lateinit var udfBar: LinearProgressIndicator
@@ -838,6 +867,8 @@ jobs:
               private var calFlowPulses: Int = 0
               private val warned = mutableSetOf<String>()
 
+              private var pendingWifiScan: (() -> Unit)? = null
+
               private val sectionTitles = linkedMapOf(
                   "status"      to "Статус системы",
                   "controls"    to "Управление (Старт/Стоп)",
@@ -851,6 +882,8 @@ jobs:
                   const val CHANNEL_ID = "ro_alerts"
                   const val NOTIF_ID   = 1001
                   const val UI_PREFS   = "ro_ui_prefs"
+                  const val REQ_BT     = 1
+                  const val REQ_WIFI   = 2
               }
 
               private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
@@ -876,6 +909,13 @@ jobs:
                   cardCalibration = findViewById(R.id.cardCalibration)
                   cardWifi        = findViewById(R.id.cardWifi)
 
+                  rowCalTds    = findViewById(R.id.rowCalTds)
+                  rowCalFlow   = findViewById(R.id.rowCalFlow)
+                  calTdsInBtn  = findViewById(R.id.calTdsInBtn)
+                  calTdsOutBtn = findViewById(R.id.calTdsOutBtn)
+                  calFlowInBtn = findViewById(R.id.calFlowInBtn)
+                  calFlowOutBtn = findViewById(R.id.calFlowOutBtn)
+
                   ppBar   = findViewById(R.id.ppBar);   ppPct   = findViewById(R.id.ppPct)
                   udfBar  = findViewById(R.id.udfBar);  udfPct  = findViewById(R.id.udfPct)
                   ctoBar  = findViewById(R.id.ctoBar);  ctoPct  = findViewById(R.id.ctoPct)
@@ -897,18 +937,49 @@ jobs:
                   findViewById<MaterialButton>(R.id.ctoReset).setOnClickListener  { confirmReset("CTO", "CTO блок") }
                   findViewById<MaterialButton>(R.id.membReset).setOnClickListener { confirmReset("MEMB","Мембрана") }
 
-                  findViewById<MaterialButton>(R.id.calTdsInBtn).setOnClickListener  { showTdsCalDialog("IN",  currentTdsIn) }
-                  findViewById<MaterialButton>(R.id.calTdsOutBtn).setOnClickListener { showTdsCalDialog("OUT", currentTdsOut) }
-                  findViewById<MaterialButton>(R.id.calFlowInBtn).setOnClickListener  { showFlowCalDialog("IN") }
-                  findViewById<MaterialButton>(R.id.calFlowOutBtn).setOnClickListener { showFlowCalDialog("OUT") }
+                  calTdsInBtn.setOnClickListener  { showTdsCalDialog("IN",  currentTdsIn) }
+                  calTdsOutBtn.setOnClickListener { showTdsCalDialog("OUT", currentTdsOut) }
+                  calFlowInBtn.setOnClickListener  { showFlowCalDialog("IN") }
+                  calFlowOutBtn.setOnClickListener { showFlowCalDialog("OUT") }
                   findViewById<MaterialButton>(R.id.wifiBtn).setOnClickListener { showWifiDialog() }
                   otaBtn.setOnClickListener { openOtaPage() }
 
                   findViewById<View>(R.id.btnSettings).setOnClickListener { showSettingsDialog() }
+                  findViewById<View>(R.id.tvHideCal).setOnClickListener {
+                      val prefs = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+                      prefs.edit().putBoolean("vis_calibration", false).apply()
+                      applyLayoutSettings()
+                      Toast.makeText(this, "Калибровка скрыта. Включить можно в ⚙ Настройки", Toast.LENGTH_SHORT).show()
+                  }
 
                   applyLayoutSettings()
                   createNotificationChannel()
                   requestPermissions()
+              }
+
+              private fun updateCalRow(
+                  row: LinearLayout,
+                  btn1: MaterialButton,
+                  btn2: MaterialButton,
+                  vis1: Boolean,
+                  vis2: Boolean
+              ) {
+                  val any = vis1 || vis2
+                  row.visibility = if (any) View.VISIBLE else View.GONE
+                  btn1.visibility = if (vis1) View.VISIBLE else View.GONE
+                  btn2.visibility = if (vis2) View.VISIBLE else View.GONE
+
+                  val lp1 = btn1.layoutParams as LinearLayout.LayoutParams
+                  val lp2 = btn2.layoutParams as LinearLayout.LayoutParams
+                  if (vis1 && vis2) {
+                      lp1.marginEnd = dp(6)
+                      lp2.marginStart = dp(6)
+                  } else {
+                      lp1.marginEnd = 0
+                      lp2.marginStart = 0
+                  }
+                  btn1.layoutParams = lp1
+                  btn2.layoutParams = lp2
               }
 
               private fun applyLayoutSettings() {
@@ -916,6 +987,18 @@ jobs:
                   val saved = prefs.getString("order", defaultOrder) ?: defaultOrder
                   val order = saved.split(",").filter { it in sectionTitles }.toMutableList()
                   for (k in sectionTitles.keys) if (k !in order) order.add(k)
+
+                  // Калибровочные кнопки
+                  val tdsInVis   = prefs.getBoolean("vis_cal_tds_in", true)
+                  val tdsOutVis  = prefs.getBoolean("vis_cal_tds_out", true)
+                  val flowInVis  = prefs.getBoolean("vis_cal_flow_in", true)
+                  val flowOutVis = prefs.getBoolean("vis_cal_flow_out", false) // пока нет выходного расходомера
+
+                  updateCalRow(rowCalTds, calTdsInBtn, calTdsOutBtn, tdsInVis, tdsOutVis)
+                  updateCalRow(rowCalFlow, calFlowInBtn, calFlowOutBtn, flowInVis, flowOutVis)
+
+                  val anyCalButton = tdsInVis || tdsOutVis || flowInVis || flowOutVis
+                  val calCardVisible = prefs.getBoolean("vis_calibration", true) && anyCalButton
 
                   val map = mapOf(
                       "status" to cardStatus,
@@ -928,7 +1011,8 @@ jobs:
                   cardsContainer.removeAllViews()
                   for (key in order) {
                       val card = map[key] ?: continue
-                      val visible = prefs.getBoolean("vis_$key", true)
+                      val visible = if (key == "calibration") calCardVisible
+                                    else prefs.getBoolean("vis_$key", true)
                       card.visibility = if (visible) View.VISIBLE else View.GONE
                       card.layoutParams = LinearLayout.LayoutParams(
                           LinearLayout.LayoutParams.MATCH_PARENT,
@@ -947,6 +1031,11 @@ jobs:
                   val visibleMap = mutableMapOf<String, Boolean>()
                   for (k in sectionTitles.keys) visibleMap[k] = prefs.getBoolean("vis_$k", true)
 
+                  val calTdsIn   = prefs.getBoolean("vis_cal_tds_in", true)
+                  val calTdsOut  = prefs.getBoolean("vis_cal_tds_out", true)
+                  val calFlowIn  = prefs.getBoolean("vis_cal_flow_in", true)
+                  val calFlowOut = prefs.getBoolean("vis_cal_flow_out", false)
+
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
                       setPadding(dp(20), dp(10), dp(20), dp(10))
@@ -955,6 +1044,15 @@ jobs:
 
                   fun renderRows() {
                       container.removeAllViews()
+
+                      val header1 = TextView(this).apply {
+                          text = "Карточки на главном экране"
+                          textSize = 16f
+                          setTypeface(typeface, android.graphics.Typeface.BOLD)
+                          setPadding(0, 0, 0, dp(8))
+                      }
+                      container.addView(header1)
+
                       order.forEachIndexed { idx, key ->
                           val row = LinearLayout(this).apply {
                               orientation = LinearLayout.HORIZONTAL
@@ -1011,6 +1109,38 @@ jobs:
                           row.addView(btnDown)
                           container.addView(row)
                       }
+
+                      val divider = View(this).apply {
+                          setBackgroundColor(Color.parseColor("#D0D0D0"))
+                          layoutParams = LinearLayout.LayoutParams(
+                              LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
+                          ).apply { topMargin = dp(12); bottomMargin = dp(12) }
+                      }
+                      container.addView(divider)
+
+                      val header2 = TextView(this).apply {
+                          text = "Кнопки внутри карточки «Калибровка»"
+                          textSize = 16f
+                          setTypeface(typeface, android.graphics.Typeface.BOLD)
+                          setPadding(0, 0, 0, dp(8))
+                      }
+                      container.addView(header2)
+
+                      val calItems = listOf(
+                          Triple("TDS вход", calTdsIn) { v: Boolean -> calTdsIn = v },
+                          Triple("TDS выход", calTdsOut) { v: Boolean -> calTdsOut = v },
+                          Triple("Расходомер вход", calFlowIn) { v: Boolean -> calFlowIn = v },
+                          Triple("Расходомер выход (пока нет датчика)", calFlowOut) { v: Boolean -> calFlowOut = v }
+                      )
+
+                      for ((label, initial, setter) in calItems) {
+                          val cb = CheckBox(this).apply {
+                              text = label
+                              isChecked = initial
+                              setOnCheckedChangeListener { _, checked -> setter(checked) }
+                          }
+                          container.addView(cb)
+                      }
                   }
 
                   renderRows()
@@ -1022,6 +1152,10 @@ jobs:
                           val editor = prefs.edit()
                           editor.putString("order", order.joinToString(","))
                           for ((k, v) in visibleMap) editor.putBoolean("vis_$k", v)
+                          editor.putBoolean("vis_cal_tds_in", calTdsIn)
+                          editor.putBoolean("vis_cal_tds_out", calTdsOut)
+                          editor.putBoolean("vis_cal_flow_in", calFlowIn)
+                          editor.putBoolean("vis_cal_flow_out", calFlowOut)
                           editor.apply()
                           applyLayoutSettings()
                       }
@@ -1029,6 +1163,10 @@ jobs:
                           val editor = prefs.edit()
                           editor.putString("order", defaultOrder)
                           for (k in sectionTitles.keys) editor.putBoolean("vis_$k", true)
+                          editor.putBoolean("vis_cal_tds_in", true)
+                          editor.putBoolean("vis_cal_tds_out", true)
+                          editor.putBoolean("vis_cal_flow_in", true)
+                          editor.putBoolean("vis_cal_flow_out", false)
                           editor.apply()
                           applyLayoutSettings()
                       }
@@ -1051,7 +1189,23 @@ jobs:
                   } else {
                       list += Manifest.permission.ACCESS_FINE_LOCATION
                   }
-                  ActivityCompat.requestPermissions(this, list.toTypedArray(), 1)
+                  ActivityCompat.requestPermissions(this, list.toTypedArray(), REQ_BT)
+              }
+
+              override fun onRequestPermissionsResult(
+                  requestCode: Int,
+                  permissions: Array<out String>,
+                  grantResults: IntArray
+              ) {
+                  super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+                  if (requestCode == REQ_WIFI) {
+                      if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                          pendingWifiScan?.invoke()
+                      } else {
+                          Toast.makeText(this, "Без разрешения на Wi-Fi поиск сетей невозможен", Toast.LENGTH_LONG).show()
+                      }
+                      pendingWifiScan = null
+                  }
               }
 
               private fun createNotificationChannel() {
@@ -1261,14 +1415,23 @@ jobs:
                       Manifest.permission.ACCESS_FINE_LOCATION
 
                   if (ActivityCompat.checkSelfPermission(this, neededPerm) != PackageManager.PERMISSION_GRANTED) {
-                      ActivityCompat.requestPermissions(this, arrayOf(neededPerm), 2)
-                      Toast.makeText(this, "Разрешите доступ к Wi-Fi/геолокации и нажмите «Найти сети» ещё раз", Toast.LENGTH_LONG).show()
+                      pendingWifiScan = { scanWifiNetworks(onSelected) }
+                      ActivityCompat.requestPermissions(this, arrayOf(neededPerm), REQ_WIFI)
                       return
                   }
 
                   val wifiManager = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+
                   if (!wifiManager.isWifiEnabled) {
-                      Toast.makeText(this, "Включите Wi-Fi на телефоне для поиска сетей", Toast.LENGTH_LONG).show()
+                      AlertDialog.Builder(this)
+                          .setTitle("Wi-Fi выключен")
+                          .setMessage("Для поиска сетей включите Wi-Fi на телефоне. После включения нажмите «Найти сети» ещё раз.")
+                          .setPositiveButton("Открыть настройки Wi-Fi") { _, _ ->
+                              startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+                          }
+                          .setNegativeButton("Закрыть", null)
+                          .show()
+                      return
                   }
 
                   val progressDialog = AlertDialog.Builder(this)
@@ -1278,6 +1441,7 @@ jobs:
 
                   var receiver: BroadcastReceiver? = null
                   var handled = false
+                  var scanStarted = false
 
                   fun finishWithResults() {
                       if (handled) return
@@ -1287,17 +1451,40 @@ jobs:
                       } catch (_: Exception) {}
                       progressDialog.dismiss()
 
-                      val networks = wifiManager.scanResults
-                          .filter { !it.SSID.isNullOrBlank() && it.SSID != "<unknown ssid>" }
-                          .groupBy { it.SSID }
-                          .map { (ssid, list) -> ssid to (list.maxOfOrNull { it.level } ?: -100) }
-                          .sortedByDescending { it.second }
-                          .map { it.first }
+                      val found = mutableMapOf<String, Int>()
+
+                      try {
+                          for (r in wifiManager.scanResults) {
+                              val ssid = r.SSID
+                              if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
+                                  val prev = found[ssid]
+                                  if (prev == null || r.level > prev) found[ssid] = r.level
+                              }
+                          }
+                      } catch (_: SecurityException) {}
+
+                      try {
+                          val cur = wifiManager.connectionInfo
+                          if (cur != null) {
+                              val ssid = cur.ssid?.trim('"')
+                              if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
+                                  found.putIfAbsent(ssid, cur.rssi)
+                              }
+                          }
+                      } catch (_: Exception) {}
+
+                      val networks = found.entries
+                          .sortedByDescending { it.value }
+                          .map { it.key }
 
                       if (networks.isEmpty()) {
+                          val msg = if (!scanStarted)
+                              "Система временно ограничила сканирование Wi-Fi. Подождите 30–60 секунд и попробуйте снова, либо введите SSID вручную."
+                          else
+                              "Сети не найдены. Убедитесь, что Wi-Fi на телефоне включён и рядом есть точка доступа. Можно ввести SSID вручную."
                           AlertDialog.Builder(this)
                               .setTitle("Сети не найдены")
-                              .setMessage("Убедитесь, что Wi-Fi включён (и геолокация включена на Android <13). Можно ввести SSID вручную.")
+                              .setMessage(msg)
                               .setPositiveButton("OK", null)
                               .show()
                       } else {
@@ -1317,18 +1504,22 @@ jobs:
                       }
                   }
                   val filter = IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
-                  ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+                  ContextCompat.registerReceiver(
+                      this,
+                      receiver,
+                      filter,
+                      ContextCompat.RECEIVER_EXPORTED
+                  )
 
-                  try {
+                  scanStarted = try {
                       wifiManager.startScan()
                   } catch (_: SecurityException) {
-                      finishWithResults()
-                      return
+                      false
                   }
 
                   Handler(Looper.getMainLooper()).postDelayed({
                       finishWithResults()
-                  }, 4000)
+                  }, 3500)
               }
 
               private fun showWifiDialog() {
@@ -1508,5 +1699,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-settings-apk
+          name: ro-controller-hidecal-apk
           path: app/build/outputs/apk/debug/*.apk
