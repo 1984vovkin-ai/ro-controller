@@ -1,0 +1,268 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.5
+
+      - name: Generate project files
+        run: |
+          mkdir -p app/src/main/java/com/example/rocontroller
+          mkdir -p app/src/main/res/layout
+
+          cat << 'EOF_SETTINGS' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "ROController"
+          include ':app'
+          EOF_SETTINGS
+
+          cat << 'EOF_ROOT' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
+          }
+          EOF_ROOT
+
+          cat << 'EOF_PROPS' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          android.nonTransitiveRClass=true
+          EOF_PROPS
+
+          cat << 'EOF_APP' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.example.rocontroller'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.example.rocontroller"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          dependencies {
+              implementation "androidx.appcompat:appcompat:1.6.1"
+              implementation "androidx.core:core-ktx:1.12.0"
+          }
+          EOF_APP
+
+          cat << 'EOF_MANIFEST' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
+              <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+              <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
+              <application android:allowBackup="true" android:label="RO Controller" android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF_MANIFEST
+
+          cat << 'EOF_LAYOUT' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="16dp">
+              <Button android:id="@+id/btnConnect" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Подключиться"/>
+              <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:text="Не подключено"/>
+              <TextView android:id="@+id/tvTds" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:textSize="18sp" android:text="—"/>
+              <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                  <Button android:id="@+id/btnStart" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Старт"/>
+                  <Button android:id="@+id/btnStop" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Стоп"/>
+                  <Button android:id="@+id/btnFlush" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Промывка"/>
+              </LinearLayout>
+          </LinearLayout>
+          EOF_LAYOUT
+
+          cat << 'EOF_KT' > app/src/main/java/com/example/rocontroller/MainActivity.kt
+          package com.example.rocontroller
+
+          import android.Manifest
+          import android.bluetooth.*
+          import android.bluetooth.le.ScanCallback
+          import android.bluetooth.le.ScanResult
+          import android.content.Context
+          import android.content.pm.PackageManager
+          import android.os.Build
+          import android.os.Bundle
+          import android.widget.Button
+          import android.widget.TextView
+          import androidx.appcompat.app.AppCompatActivity
+          import androidx.core.app.ActivityCompat
+          import org.json.JSONObject
+          import java.util.UUID
+
+          class MainActivity : AppCompatActivity() {
+              private val SERVICE_UUID = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e")
+              private val COMMAND_UUID = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
+              private val STATUS_UUID  = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e")
+              private val CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
+
+              private var gatt: BluetoothGatt? = null
+              private var commandChar: BluetoothGattCharacteristic? = null
+              private var btAdapter: BluetoothAdapter? = null
+
+              private lateinit var tvStatus: TextView
+              private lateinit var tvTds: TextView
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  tvStatus = findViewById(R.id.tvStatus)
+                  tvTds    = findViewById(R.id.tvTds)
+                  btAdapter = (getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+
+                  findViewById<Button>(R.id.btnConnect).setOnClickListener { startScan() }
+                  findViewById<Button>(R.id.btnStart).setOnClickListener   { send("START") }
+                  findViewById<Button>(R.id.btnStop).setOnClickListener    { send("STOP") }
+                  findViewById<Button>(R.id.btnFlush).setOnClickListener   { send("FLUSH") }
+              }
+
+              private fun hasPerms(): Boolean {
+                  return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                      ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
+                      ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                  } else {
+                      ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                  }
+              }
+
+              private fun requestPerms() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT), 1)
+                  } else {
+                      ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 1)
+                  }
+              }
+
+              private fun startScan() {
+                  if (!hasPerms()) { requestPerms(); return }
+                  tvStatus.text = "Сканирую..."
+                  val scanner = btAdapter?.bluetoothLeScanner ?: run { tvStatus.text = "Bluetooth недоступен"; return }
+                  scanner.startScan(object : ScanCallback() {
+                      override fun onScanResult(type: Int, result: ScanResult) {
+                          if (result.device.name?.contains("RO-ESP32") == true) {
+                              scanner.stopScan(this)
+                              runOnUiThread { tvStatus.text = "Подключаюсь..." }
+                              gatt = result.device.connectGatt(this@MainActivity, false, gattCb)
+                          }
+                      }
+                  })
+              }
+
+              private val gattCb = object : BluetoothGattCallback() {
+                  override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
+                      if (newState == BluetoothProfile.STATE_CONNECTED) {
+                          runOnUiThread { tvStatus.text = "Подключено, ищу сервис..." }
+                          g.discoverServices()
+                      } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                          runOnUiThread { tvStatus.text = "Отключено" }
+                      }
+                  }
+
+                  override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
+                      val svc = g.getService(SERVICE_UUID) ?: run { runOnUiThread { tvStatus.text = "Сервис не найден" }; return }
+                      commandChar = svc.getCharacteristic(COMMAND_UUID)
+                      val statusChar = svc.getCharacteristic(STATUS_UUID) ?: return
+                      g.setCharacteristicNotification(statusChar, true)
+                      val desc = statusChar.getDescriptor(CCCD_UUID) ?: return
+                      desc.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                      g.writeDescriptor(desc)
+                      runOnUiThread { tvStatus.text = "Подключено" }
+                  }
+
+                  override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic) {
+                      val json = c.value.toString(Charsets.UTF_8)
+                      runOnUiThread { parseStatus(json) }
+                  }
+              }
+
+              private fun parseStatus(json: String) {
+                  try {
+                      val o = JSONObject(json)
+                      val tdsIn  = o.optInt("tds_in", 0)
+                      val tdsOut = o.optInt("tds_out", 0)
+                      val mode   = o.optString("mode", "—")
+                      tvTds.text = "Вход: $tdsIn ppm\nВыход: $tdsOut ppm\nРежим: $mode"
+                  } catch (_: Exception) {}
+              }
+
+              private fun send(cmd: String) {
+                  val ch = commandChar ?: run { tvStatus.text = "Нет соединения"; return }
+                  ch.value = cmd.toByteArray(Charsets.UTF_8)
+                  gatt?.writeCharacteristic(ch)
+              }
+
+              override fun onDestroy() {
+                  super.onDestroy()
+                  gatt?.disconnect()
+                  gatt?.close()
+                  gatt = null
+              }
+          }
+          EOF_KT
+
+          cat << 'EOF_WF' > dummy.txt
+          ok
+          EOF_WF
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ro-controller-apk
+          path: app/build/outputs/apk/debug/*.apk
