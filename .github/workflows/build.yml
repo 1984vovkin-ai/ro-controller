@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-steps:
+    steps:
       - uses: actions/checkout@v4
 
       - name: Setup Java
@@ -86,8 +86,8 @@ steps:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 10
-                  versionName "7.0"
+                  versionCode 11
+                  versionName "7.1"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -963,19 +963,19 @@ steps:
           import java.util.UUID
           import java.util.concurrent.Executors
           import kotlin.math.roundToInt
-          
+
           class MainActivity : AppCompatActivity() {
-          
+
               private val SERVICE_UUID = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e")
               private val COMMAND_UUID = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
               private val STATUS_UUID  = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e")
               private val CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
-          
+
               private lateinit var btManager: BluetoothManager
               private lateinit var btAdapter: BluetoothAdapter
               private var gatt: BluetoothGatt? = null
               private var commandChar: BluetoothGattCharacteristic? = null
-          
+
               private lateinit var connDot: View
               private lateinit var connText: TextView
               private lateinit var connectBtn: MaterialButton
@@ -985,7 +985,7 @@ steps:
               private lateinit var effText: TextView
               private lateinit var errorText: TextView
               private lateinit var warnText: TextView
-          
+
               private lateinit var cardsContainer: LinearLayout
               private lateinit var cardStatus: MaterialCardView
               private lateinit var cardControls: MaterialCardView
@@ -993,14 +993,14 @@ steps:
               private lateinit var cardCalibration: MaterialCardView
               private lateinit var cardWifi: MaterialCardView
               private lateinit var cardFlushParams: MaterialCardView
-          
+
               private lateinit var rowCalTds: LinearLayout
               private lateinit var rowCalFlow: LinearLayout
               private lateinit var calTdsInBtn: MaterialButton
               private lateinit var calTdsOutBtn: MaterialButton
               private lateinit var calFlowInBtn: MaterialButton
               private lateinit var calFlowOutBtn: MaterialButton
-          
+
               private lateinit var ppBar: LinearProgressIndicator
               private lateinit var ppPct: TextView
               private lateinit var udfBar: LinearProgressIndicator
@@ -1009,23 +1009,23 @@ steps:
               private lateinit var ctoPct: TextView
               private lateinit var membBar: LinearProgressIndicator
               private lateinit var membPct: TextView
-          
+
               private lateinit var ipText: TextView
               private lateinit var otaBtn: MaterialButton
-          
+
               private var currentIp: String? = null
               private var currentTdsIn: Int = 0
               private var currentTdsOut: Int = 0
               private var calFlowPulses: Int = 0
               private val warned = mutableSetOf<String>()
-          
+
               private var awaitingWifiList = false
               private var onWifiListReady: ((List<String>) -> Unit)? = null
-          
+
               private var wifiIp: String? = null
               private var useWifi = false
               private val httpExecutor = Executors.newSingleThreadExecutor()
-          
+
               private val sectionTitles = linkedMapOf(
                   "status"      to "Статус системы",
                   "controls"    to "Управление (Старт/Стоп)",
@@ -1035,20 +1035,20 @@ steps:
                   "wifi"        to "WiFi и OTA"
               )
               private val defaultOrder = "status,controls,resource,flushparams,calibration,wifi"
-          
+
               companion object {
                   const val CHANNEL_ID = "ro_alerts"
                   const val NOTIF_ID   = 1001
                   const val UI_PREFS   = "ro_ui_prefs"
                   const val REQ_BT     = 1
               }
-          
+
               private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-          
+
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
-          
+
                   connDot       = findViewById(R.id.connDot)
                   connText      = findViewById(R.id.connText)
                   connectBtn    = findViewById(R.id.connectBtn)
@@ -1058,7 +1058,7 @@ steps:
                   effText       = findViewById(R.id.effText)
                   errorText     = findViewById(R.id.errorText)
                   warnText      = findViewById(R.id.warnText)
-          
+
                   cardsContainer   = findViewById(R.id.cardsContainer)
                   cardStatus       = findViewById(R.id.cardStatus)
                   cardControls     = findViewById(R.id.cardControls)
@@ -1066,42 +1066,42 @@ steps:
                   cardCalibration  = findViewById(R.id.cardCalibration)
                   cardWifi         = findViewById(R.id.cardWifi)
                   cardFlushParams  = findViewById(R.id.cardFlushParams)
-          
+
                   rowCalTds    = findViewById(R.id.rowCalTds)
                   rowCalFlow   = findViewById(R.id.rowCalFlow)
                   calTdsInBtn  = findViewById(R.id.calTdsInBtn)
                   calTdsOutBtn = findViewById(R.id.calTdsOutBtn)
                   calFlowInBtn = findViewById(R.id.calFlowInBtn)
                   calFlowOutBtn = findViewById(R.id.calFlowOutBtn)
-          
+
                   ppBar   = findViewById(R.id.ppBar);   ppPct   = findViewById(R.id.ppPct)
                   udfBar  = findViewById(R.id.udfBar);  udfPct  = findViewById(R.id.udfPct)
                   ctoBar  = findViewById(R.id.ctoBar);  ctoPct  = findViewById(R.id.ctoPct)
                   membBar = findViewById(R.id.membBar); membPct = findViewById(R.id.membPct)
-          
+
                   ipText = findViewById(R.id.ipText)
                   otaBtn = findViewById(R.id.otaBtn)
-          
+
                   btManager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
                   btAdapter = btManager.adapter
-          
+
                   connectBtn.setOnClickListener { scanAndConnect() }
                   findViewById<MaterialButton>(R.id.startBtn).setOnClickListener   { sendCommand("START") }
                   findViewById<MaterialButton>(R.id.stopBtn).setOnClickListener    { sendCommand("STOP") }
                   findViewById<MaterialButton>(R.id.flushBtn).setOnClickListener   { sendCommand("FLUSH") }
-          
+
                   findViewById<MaterialButton>(R.id.ppReset).setOnClickListener   { confirmReset("PP",  "PP 5 мкм") }
                   findViewById<MaterialButton>(R.id.udfReset).setOnClickListener  { confirmReset("UDF", "UDF уголь") }
                   findViewById<MaterialButton>(R.id.ctoReset).setOnClickListener  { confirmReset("CTO", "CTO блок") }
                   findViewById<MaterialButton>(R.id.membReset).setOnClickListener { confirmReset("MEMB","Мембрана") }
-          
+
                   calTdsInBtn.setOnClickListener  { showTdsCalDialog("IN",  currentTdsIn) }
                   calTdsOutBtn.setOnClickListener { showTdsCalDialog("OUT", currentTdsOut) }
                   calFlowInBtn.setOnClickListener  { showFlowCalDialog("IN") }
                   calFlowOutBtn.setOnClickListener { showFlowCalDialog("OUT") }
                   findViewById<MaterialButton>(R.id.wifiBtn).setOnClickListener { showWifiDialog() }
                   otaBtn.setOnClickListener { openOtaPage() }
-          
+
                   findViewById<View>(R.id.btnSettings).setOnClickListener { showSettingsDialog() }
                   findViewById<View>(R.id.tvHideCal).setOnClickListener {
                       val prefs = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
@@ -1109,7 +1109,7 @@ steps:
                       applyLayoutSettings()
                       Toast.makeText(this, "Калибровка скрыта. Включить можно в ⚙ Настройки", Toast.LENGTH_SHORT).show()
                   }
-          
+
                   val ipInput = findViewById<EditText>(R.id.ipInput)
                   findViewById<MaterialButton>(R.id.wifiConnectBtn).setOnClickListener {
                       val ip = ipInput.text.toString().trim()
@@ -1120,16 +1120,16 @@ steps:
                           fetchWifiStatus()
                       }
                   }
-          
+
                   findViewById<MaterialButton>(R.id.saveFlushBtn).setOnClickListener {
                       saveFlushParams()
                   }
-          
+
                   applyLayoutSettings()
                   createNotificationChannel()
                   requestPermissions()
               }
-          
+
               private fun httpGet(path: String, onDone: (String?) -> Unit) {
                   val ip = wifiIp
                   if (ip == null) { onDone(null); return }
@@ -1147,15 +1147,13 @@ steps:
                       }
                   }
               }
-          
+
               private fun fetchWifiStatus() {
                   httpGet("/status") { text ->
-                      if (text != null) {
-                          parseStatus(text)
-                      }
+                      if (text != null) parseStatus(text)
                   }
               }
-          
+
               private fun saveFlushParams() {
                   fun intOf(id: Int): Long = findViewById<EditText>(id).text.toString().toLongOrNull() ?: 0L
                   val idle  = intOf(R.id.etIdle) * 60000
@@ -1165,7 +1163,7 @@ steps:
                   val per   = intOf(R.id.etPer) * 1000
                   val intr  = intOf(R.id.etInt) * 3600000
                   val cool  = intOf(R.id.etCool) * 60000
-          
+
                   val cmd = "SET_FLUSH:idle=$idle,probe=$probe,pre=$pre,post=$post,per=$per,int=$intr,cool=$cool"
                   if (useWifi && wifiIp != null) {
                       httpGet("/cmd?c=${Uri.encode(cmd)}") { resp ->
@@ -1177,7 +1175,7 @@ steps:
                       Toast.makeText(this, "Команда отправлена по BLE", Toast.LENGTH_SHORT).show()
                   }
               }
-          
+
               private fun updateCalRow(row: LinearLayout, b1: MaterialButton, b2: MaterialButton, v1: Boolean, v2: Boolean) {
                   val any = v1 || v2
                   row.visibility = if (any) View.VISIBLE else View.GONE
@@ -1189,24 +1187,24 @@ steps:
                   else { lp1.marginEnd = 0; lp2.marginStart = 0 }
                   b1.layoutParams = lp1; b2.layoutParams = lp2
               }
-          
+
               private fun applyLayoutSettings() {
                   val prefs = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
                   val saved = prefs.getString("order", defaultOrder) ?: defaultOrder
                   val order = saved.split(",").filter { it in sectionTitles }.toMutableList()
                   for (k in sectionTitles.keys) if (k !in order) order.add(k)
-          
+
                   val tdsInVis   = prefs.getBoolean("vis_cal_tds_in", true)
                   val tdsOutVis  = prefs.getBoolean("vis_cal_tds_out", true)
                   val flowInVis  = prefs.getBoolean("vis_cal_flow_in", true)
                   val flowOutVis = prefs.getBoolean("vis_cal_flow_out", false)
-          
+
                   updateCalRow(rowCalTds, calTdsInBtn, calTdsOutBtn, tdsInVis, tdsOutVis)
                   updateCalRow(rowCalFlow, calFlowInBtn, calFlowOutBtn, flowInVis, flowOutVis)
-          
+
                   val anyCalButton = tdsInVis || tdsOutVis || flowInVis || flowOutVis
                   val calCardVisible = prefs.getBoolean("vis_calibration", true) && anyCalButton
-          
+
                   val map = mapOf(
                       "status"      to cardStatus,
                       "controls"    to cardControls,
@@ -1215,7 +1213,7 @@ steps:
                       "calibration" to cardCalibration,
                       "wifi"        to cardWifi
                   )
-          
+
                   cardsContainer.removeAllViews()
                   for (key in order) {
                       val card = map[key] ?: continue
@@ -1229,27 +1227,27 @@ steps:
                       cardsContainer.addView(card)
                   }
               }
-          
+
               private fun showSettingsDialog() {
                   val prefs = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
                   val saved = prefs.getString("order", defaultOrder) ?: defaultOrder
                   val order = saved.split(",").filter { it in sectionTitles }.toMutableList()
                   for (k in sectionTitles.keys) if (k !in order) order.add(k)
-          
+
                   val visibleMap = mutableMapOf<String, Boolean>()
                   for (k in sectionTitles.keys) visibleMap[k] = prefs.getBoolean("vis_$k", true)
-          
+
                   var calTdsIn   = prefs.getBoolean("vis_cal_tds_in", true)
                   var calTdsOut  = prefs.getBoolean("vis_cal_tds_out", true)
                   var calFlowIn  = prefs.getBoolean("vis_cal_flow_in", true)
                   var calFlowOut = prefs.getBoolean("vis_cal_flow_out", false)
-          
+
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
                       setPadding(dp(20), dp(10), dp(20), dp(10))
                   }
                   val scroll = ScrollView(this).apply { addView(container) }
-          
+
                   fun renderRows() {
                       container.removeAllViews()
                       val h1 = TextView(this).apply {
@@ -1259,7 +1257,7 @@ steps:
                           setPadding(0, 0, 0, dp(8))
                       }
                       container.addView(h1)
-          
+
                       order.forEachIndexed { idx, key ->
                           val row = LinearLayout(this).apply {
                               orientation = LinearLayout.HORIZONTAL
@@ -1302,7 +1300,7 @@ steps:
                           row.addView(cb); row.addView(title); row.addView(up); row.addView(down)
                           container.addView(row)
                       }
-          
+
                       val div = View(this).apply {
                           setBackgroundColor(Color.parseColor("#D0D0D0"))
                           layoutParams = LinearLayout.LayoutParams(
@@ -1310,7 +1308,7 @@ steps:
                           ).apply { topMargin = dp(12); bottomMargin = dp(12) }
                       }
                       container.addView(div)
-          
+
                       val h2 = TextView(this).apply {
                           text = "Кнопки внутри карточки «Калибровка»"
                           textSize = 16f
@@ -1318,7 +1316,7 @@ steps:
                           setPadding(0, 0, 0, dp(8))
                       }
                       container.addView(h2)
-          
+
                       val calItems = listOf(
                           Triple("TDS вход", calTdsIn) { v: Boolean -> calTdsIn = v },
                           Triple("TDS выход", calTdsOut) { v: Boolean -> calTdsOut = v },
@@ -1334,7 +1332,7 @@ steps:
                       }
                   }
                   renderRows()
-          
+
                   AlertDialog.Builder(this)
                       .setTitle("Настройки главного экрана")
                       .setView(scroll)
@@ -1363,7 +1361,7 @@ steps:
                       .setNegativeButton("Отмена", null)
                       .show()
               }
-          
+
               private fun requestPermissions() {
                   val list = mutableListOf<String>()
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -1378,7 +1376,7 @@ steps:
                   }
                   ActivityCompat.requestPermissions(this, list.toTypedArray(), REQ_BT)
               }
-          
+
               private fun createNotificationChannel() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -1389,7 +1387,7 @@ steps:
                       }
                   }
               }
-          
+
               private fun notifyAlert(title: String, text: String) {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                       ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -1400,7 +1398,7 @@ steps:
                       .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).build()
                   (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
               }
-          
+
               private fun scanAndConnect() {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                       ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN)
@@ -1422,7 +1420,7 @@ steps:
                       }
                   })
               }
-          
+
               private val gattCb = object : BluetoothGattCallback() {
                   override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
                       runOnUiThread {
@@ -1469,14 +1467,14 @@ steps:
                       runOnUiThread { parseStatus(json) }
                   }
               }
-          
+
               private fun updateConnectionUi(connected: Boolean, text: String) {
                   connText.text = text
                   connDot.backgroundTintList = ColorStateList.valueOf(
                       if (connected) Color.parseColor("#4CAF50") else Color.parseColor("#9E9E9E")
                   )
               }
-          
+
               private fun sendCommand(cmd: String) {
                   if (useWifi && wifiIp != null) {
                       httpGet("/cmd?c=${Uri.encode(cmd)}") { resp ->
@@ -1496,7 +1494,7 @@ steps:
                   @Suppress("DEPRECATION")
                   gatt?.writeCharacteristic(ch)
               }
-          
+
               private fun confirmReset(code: String, label: String) {
                   AlertDialog.Builder(this)
                       .setTitle("Сбросить ресурс?")
@@ -1504,7 +1502,7 @@ steps:
                       .setPositiveButton("Да, заменил") { _, _ -> sendCommand("RESET:$code") }
                       .setNegativeButton("Отмена", null).show()
               }
-          
+
               private fun showTdsCalDialog(channel: String, current: Int) {
                   val layout = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL; setPadding(60, 30, 60, 10)
@@ -1525,7 +1523,7 @@ steps:
                       }
                       .setNegativeButton("Отмена", null).show()
               }
-          
+
               private fun showFlowCalDialog(channel: String) {
                   AlertDialog.Builder(this)
                       .setTitle("Калибровка расходомера ($channel)")
@@ -1536,7 +1534,7 @@ steps:
                       }
                       .setNegativeButton("Отмена", null).show()
               }
-          
+
               private fun showFlowCalApplyDialog(channel: String) {
                   val layout = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL; setPadding(60, 30, 60, 10)
@@ -1554,7 +1552,7 @@ steps:
                       }
                       .setNegativeButton("Отмена") { _, _ -> sendCommand("CAL_FLOW_CANCEL") }.show()
               }
-          
+
               private fun showWifiDialog() {
                   val layout = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL; setPadding(60, 30, 60, 10)
@@ -1599,14 +1597,14 @@ steps:
                       }
                       .setNegativeButton("Отмена", null).show()
               }
-          
+
               private fun openOtaPage() {
                   val ip = currentIp ?: run {
                       Toast.makeText(this, "Сначала настройте WiFi", Toast.LENGTH_SHORT).show(); return
                   }
                   startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://$ip/update")))
               }
-          
+
               private fun parseStatus(json: String) {
                   try {
                       val o = JSONObject(json)
@@ -1615,26 +1613,26 @@ steps:
                       val mode   = o.optString("mode", "IDLE")
                       val err    = o.optString("error", "")
                       val res    = o.optJSONObject("resource")
-          
+
                       currentTdsIn  = tdsIn
                       currentTdsOut = tdsOut
                       calFlowPulses = o.optInt("cal_flow_pulses", 0)
-          
+
                       tdsInValue.text  = if (tdsIn  > 0) tdsIn.toString()  else "—"
                       tdsOutValue.text = if (tdsOut > 0) tdsOut.toString() else "—"
-          
+
                       if (tdsIn > 0) {
                           val eff = (1.0 - tdsOut.toDouble() / tdsIn) * 100.0
                           effText.text = "Селективность: %.1f%%".format(eff)
                       } else effText.text = "Селективность: —"
-          
+
                       applyModeStyle(mode)
-          
+
                       if (err.isNotEmpty()) {
                           errorText.text = "✖ $err"; errorText.visibility = View.VISIBLE
                           if ("err_warn" !in warned) { warned += "err_warn"; notifyAlert("RO: авария", err) }
                       } else errorText.visibility = View.GONE
-          
+
                       if (res != null) {
                           val pp   = res.optInt("pp", 0)
                           val udf  = res.optInt("udf", 0)
@@ -1644,7 +1642,7 @@ steps:
                           setBar(udfBar,  udfPct,  udf,  res.optDouble("udf_l", 0.0))
                           setBar(ctoBar,  ctoPct,  cto,  res.optDouble("cto_l", 0.0))
                           setBar(membBar, membPct, memb, res.optDouble("memb_l", 0.0))
-          
+
                           val warns = mutableListOf<String>()
                           if (pp   >= 85) warns += "PP"
                           if (udf  >= 85) warns += "UDF"
@@ -1654,7 +1652,7 @@ steps:
                               warnText.text = "⚠ Скоро замена: ${warns.joinToString(", ")}"
                               warnText.visibility = View.VISIBLE
                           } else warnText.visibility = View.GONE
-          
+
                           val map = mapOf("pp" to pp, "udf" to udf, "cto" to cto, "memb" to memb)
                           for ((key, pct) in map) {
                               if (pct >= 85 && "warn_$key" !in warned) {
@@ -1663,7 +1661,7 @@ steps:
                               }
                           }
                       }
-          
+
                       if (awaitingWifiList) {
                           val arr = o.optJSONArray("wifi_list")
                           if (arr != null && arr.length() > 0) {
@@ -1677,7 +1675,7 @@ steps:
                               onWifiListReady = null
                           }
                       }
-          
+
                       val fl = o.optJSONObject("flush")
                       if (fl != null) {
                           findViewById<EditText>(R.id.etIdle).setText((fl.optLong("idle") / 60000).toString())
@@ -1688,7 +1686,7 @@ steps:
                           findViewById<EditText>(R.id.etInt).setText((fl.optLong("int") / 3600000).toString())
                           findViewById<EditText>(R.id.etCool).setText((fl.optLong("cool") / 60000).toString())
                       }
-          
+
                       val ip = o.optString("ip", "")
                       if (ip.isNotEmpty()) {
                           currentIp = ip; ipText.text = "IP: $ip"; otaBtn.isEnabled = true
@@ -1699,7 +1697,7 @@ steps:
                       Toast.makeText(this, "Ошибка разбора: $json", Toast.LENGTH_SHORT).show()
                   }
               }
-          
+
               private fun applyModeStyle(mode: String) {
                   val (bg, fg) = when (mode) {
                       "PRODUCE" -> Color.parseColor("#E8F5E9") to Color.parseColor("#2E7D32")
@@ -1714,28 +1712,28 @@ steps:
                   }
               }
 
-      private fun setBar(pb:LinearProgressIndicator, tv:TextView, pct:Int, volL: Double) {
-        val clamped = pct.coerceIn(0, 100)
-        pb.setProgressCompat(clamped, false)
-        val color = when {
-            pct >= 100 -> Color.parseColor("#C62828")
-            pct >= 85  -> Color.parseColor("#EF6C00")
-            else       -> Color.parseColor("#2E7D32")
-        }
-        pb.setIndicatorColor(color)
-        tv.text = "$pct% (${volL.roundToInt()} л)"
-        tv.setTextColor(color)
-    }
+              private fun setBar(pb: LinearProgressIndicator, tv: TextView, pct: Int, volL: Double) {
+                  val clamped = pct.coerceIn(0, 100)
+                  pb.setProgressCompat(clamped, false)
+                  val color = when {
+                      pct >= 100 -> Color.parseColor("#C62828")
+                      pct >= 85  -> Color.parseColor("#EF6C00")
+                      else       -> Color.parseColor("#2E7D32")
+                  }
+                  pb.setIndicatorColor(color)
+                  tv.text = "$pct% (${volL.roundToInt()} л)"
+                  tv.setTextColor(color)
+              }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        httpExecutor.shutdown()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
-            != PackageManager.PERMISSION_GRANTED) return
-        gatt?.disconnect(); gatt?.close(); gatt = null
-    }
-}
+              override fun onDestroy() {
+                  super.onDestroy()
+                  httpExecutor.shutdown()
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                      ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
+                      != PackageManager.PERMISSION_GRANTED) return
+                  gatt?.disconnect(); gatt?.close(); gatt = null
+              }
+          }
           EOF_KT
 
       - name: Build Debug APK
