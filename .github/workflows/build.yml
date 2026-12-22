@@ -1036,10 +1036,10 @@ jobs:
                   val visibleMap = mutableMapOf<String, Boolean>()
                   for (k in sectionTitles.keys) visibleMap[k] = prefs.getBoolean("vis_$k", true)
 
-                  val calTdsIn   = prefs.getBoolean("vis_cal_tds_in", true)
-                  val calTdsOut  = prefs.getBoolean("vis_cal_tds_out", true)
-                  val calFlowIn  = prefs.getBoolean("vis_cal_flow_in", true)
-                  val calFlowOut = prefs.getBoolean("vis_cal_flow_out", false)
+                  var calTdsIn   = prefs.getBoolean("vis_cal_tds_in", true)
+                  var calTdsOut  = prefs.getBoolean("vis_cal_tds_out", true)
+                  var calFlowIn  = prefs.getBoolean("vis_cal_flow_in", true)
+                  var calFlowOut = prefs.getBoolean("vis_cal_flow_out", false)
 
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
@@ -1444,68 +1444,61 @@ jobs:
                       .setCancelable(true)
                       .show()
 
-                  var receiver: BroadcastReceiver? = null
                   var handled = false
                   var scanStarted = false
 
-                  fun finishWithResults() {
-                      if (handled) return
-                      handled = true
-                      try {
-                          if (receiver != null) unregisterReceiver(receiver)
-                      } catch (_: Exception) {}
-                      progressDialog.dismiss()
-
-                      val found = mutableMapOf<String, Int>()
-
-                      try {
-                          for (r in wifiManager.scanResults) {
-                              val ssid = r.SSID
-                              if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
-                                  val prev = found[ssid]
-                                  if (prev == null || r.level > prev) found[ssid] = r.level
-                              }
-                          }
-                      } catch (_: SecurityException) {}
-
-                      try {
-                          val cur = wifiManager.connectionInfo
-                          if (cur != null) {
-                              val ssid = cur.ssid?.trim('"')
-                              if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
-                                  found.putIfAbsent(ssid, cur.rssi)
-                              }
-                          }
-                      } catch (_: Exception) {}
-
-                      val networks = found.entries
-                          .sortedByDescending { it.value }
-                          .map { it.key }
-
-                      if (networks.isEmpty()) {
-                          val msg = if (!scanStarted)
-                              "Система временно ограничила сканирование Wi-Fi. Подождите 30–60 секунд и попробуйте снова, либо введите SSID вручную."
-                          else
-                              "Сети не найдены. Убедитесь, что Wi-Fi на телефоне включён и рядом есть точка доступа. Можно ввести SSID вручную."
-                          AlertDialog.Builder(this)
-                              .setTitle("Сети не найдены")
-                              .setMessage(msg)
-                              .setPositiveButton("OK", null)
-                              .show()
-                      } else {
-                          AlertDialog.Builder(this)
-                              .setTitle("Выберите сеть WiFi")
-                              .setItems(networks.toTypedArray()) { _, which ->
-                                  onSelected(networks[which])
-                              }
-                              .setNegativeButton("Отмена", null)
-                              .show()
-                      }
-                  }
-
-                  receiver = object : BroadcastReceiver() {
+                  val receiver = object : BroadcastReceiver() {
                       override fun onReceive(context: Context?, intent: Intent?) {
-                          finishWithResults()
+                          if (handled) return
+                          handled = true
+                          try { unregisterReceiver(this) } catch (_: Exception) {}
+                          progressDialog.dismiss()
+
+                          val found = mutableMapOf<String, Int>()
+
+                          try {
+                              for (r in wifiManager.scanResults) {
+                                  val ssid = r.SSID
+                                  if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
+                                      val prev = found[ssid]
+                                      if (prev == null || r.level > prev) found[ssid] = r.level
+                                  }
+                              }
+                          } catch (_: SecurityException) {}
+
+                          try {
+                              val cur = wifiManager.connectionInfo
+                              if (cur != null) {
+                                  val ssid = cur.ssid?.trim('"')
+                                  if (!ssid.isNullOrBlank() && ssid != "<unknown ssid>") {
+                                      if (!found.containsKey(ssid)) found[ssid] = cur.rssi
+                                  }
+                              }
+                          } catch (_: Exception) {}
+
+                          val networks = found.entries
+                              .sortedByDescending { it.value }
+                              .map { it.key }
+
+                          if (networks.isEmpty()) {
+                              val msg = if (!scanStarted)
+                                  "Система временно ограничила сканирование Wi-Fi. Подождите 30–60 секунд и попробуйте снова, либо введите SSID вручную."
+                              else
+                                  "Сети не найдены. Убедитесь, что Wi-Fi на телефоне включён и рядом есть точка доступа. Можно ввести SSID вручную."
+                              AlertDialog.Builder(this@MainActivity)
+                                  .setTitle("Сети не найдены")
+                                  .setMessage(msg)
+                                  .setPositiveButton("OK", null)
+                                  .show()
+                          } else {
+                              AlertDialog.Builder(this@MainActivity)
+                                  .setTitle("Выберите сеть WiFi")
+                                  .setItems(networks.toTypedArray()) { _, which ->
+                                      onSelected(networks[which])
+                                  }
+                                  .setNegativeButton("Отмена", null)
+                                  .show()
+                          }
                       }
                   }
                   val filter = IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION)
@@ -1523,7 +1516,9 @@ jobs:
                   }
 
                   Handler(Looper.getMainLooper()).postDelayed({
-                      finishWithResults()
+                      if (!handled) {
+                          receiver.onReceive(null, null)
+                      }
                   }, 3500)
               }
 
