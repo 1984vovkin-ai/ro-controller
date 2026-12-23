@@ -86,8 +86,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 11
-                  versionName "7.1"
+                  versionCode 12
+                  versionName "7.2"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -246,20 +246,20 @@ jobs:
                   android:layout_height="wrap_content"
                   android:orientation="horizontal"
                   android:background="?attr/colorPrimary"
-                  android:paddingStart="20dp" android:paddingEnd="16dp"
-                  android:paddingTop="14dp" android:paddingBottom="14dp"
+                  android:paddingStart="20dp" android:paddingEnd="12dp"
+                  android:paddingTop="12dp" android:paddingBottom="12dp"
                   android:gravity="center_vertical">
 
                   <TextView
                       android:layout_width="0dp" android:layout_height="wrap_content"
                       android:layout_weight="1" android:text="RO Controller"
-                      android:textColor="?attr/colorOnPrimary" android:textSize="22sp"
+                      android:textColor="?attr/colorOnPrimary" android:textSize="20sp"
                       android:fontFamily="sans-serif-medium"/>
 
                   <TextView
                       android:id="@+id/btnSettings"
                       android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:padding="8dp" android:layout_marginEnd="8dp"
+                      android:padding="8dp" android:layout_marginEnd="4dp"
                       android:text="⚙" android:textColor="?attr/colorOnPrimary"
                       android:textSize="22sp"/>
 
@@ -267,11 +267,28 @@ jobs:
                       android:layout_width="12dp" android:layout_height="12dp"
                       android:background="@drawable/connection_dot"/>
 
-                  <TextView android:id="@+id/connText"
-                      android:layout_width="wrap_content" android:layout_height="wrap_content"
-                      android:layout_marginStart="8dp" android:text="Offline"
-                      android:textColor="?attr/colorOnPrimary" android:textSize="13sp"
-                      android:fontFamily="sans-serif-medium"/>
+                  <LinearLayout
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:layout_marginStart="8dp">
+
+                      <TextView android:id="@+id/connText"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="BT"
+                          android:textColor="?attr/colorOnPrimary"
+                          android:textSize="12sp"
+                          android:textStyle="bold"/>
+
+                      <TextView android:id="@+id/connIpText"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="Offline"
+                          android:textColor="?attr/colorOnPrimary"
+                          android:textSize="10sp"
+                          android:alpha="0.85"/>
+                  </LinearLayout>
               </LinearLayout>
 
               <androidx.core.widget.NestedScrollView
@@ -289,7 +306,7 @@ jobs:
                           android:id="@+id/connectBtn"
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:text="Подключиться"
+                          android:text="Подключиться по Bluetooth"
                           android:textSize="15sp"
                           app:cornerRadius="12dp"
                           android:layout_marginBottom="16dp"/>
@@ -858,65 +875,6 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
-                          <!-- WIFI -->
-                          <com.google.android.material.card.MaterialCardView
-                              android:id="@+id/cardWifi"
-                              android:layout_width="match_parent"
-                              android:layout_height="wrap_content"
-                              app:cardCornerRadius="16dp"
-                              app:cardElevation="2dp"
-                              app:strokeWidth="0dp">
-                              <LinearLayout
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:orientation="vertical"
-                                  android:padding="20dp">
-                                  <TextView
-                                      android:layout_width="wrap_content"
-                                      android:layout_height="wrap_content"
-                                      android:text="WiFi и OTA"
-                                      android:textAppearance="?attr/textAppearanceTitleMedium"
-                                      android:textColor="?attr/colorOnSurface"/>
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/wifiBtn"
-                                      style="@style/Widget.Material3.Button.TonalButton"
-                                      android:layout_width="match_parent"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginTop="12dp"
-                                      android:text="Настроить WiFi"
-                                      app:cornerRadius="12dp"/>
-                                  <EditText android:id="@+id/ipInput"
-                                      android:layout_width="match_parent"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginTop="8dp"
-                                      android:hint="IP контроллера (например, 192.168.1.55)"
-                                      android:inputType="text"/>
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/wifiConnectBtn"
-                                      style="@style/Widget.Material3.Button.TonalButton"
-                                      android:layout_width="match_parent"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginTop="8dp"
-                                      android:text="Подключиться по Wi-Fi"
-                                      app:cornerRadius="12dp"/>
-                                  <TextView android:id="@+id/ipText"
-                                      android:layout_width="match_parent"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginTop="8dp"
-                                      android:text="IP: не подключено"
-                                      android:textSize="13sp"
-                                      android:textColor="?attr/colorOnSurfaceVariant"/>
-                                  <com.google.android.material.button.MaterialButton
-                                      android:id="@+id/otaBtn"
-                                      android:layout_width="match_parent"
-                                      android:layout_height="wrap_content"
-                                      android:layout_marginTop="8dp"
-                                      android:text="OTA обновление"
-                                      android:enabled="false"
-                                      app:cornerRadius="12dp"/>
-                              </LinearLayout>
-                          </com.google.android.material.card.MaterialCardView>
-
                       </LinearLayout>
                   </LinearLayout>
               </androidx.core.widget.NestedScrollView>
@@ -941,7 +899,11 @@ jobs:
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
+          import android.os.Handler
+          import android.os.Looper
+          import android.text.Editable
           import android.text.InputType
+          import android.text.TextWatcher
           import android.view.Gravity
           import android.view.View
           import android.widget.CheckBox
@@ -975,9 +937,11 @@ jobs:
               private lateinit var btAdapter: BluetoothAdapter
               private var gatt: BluetoothGatt? = null
               private var commandChar: BluetoothGattCharacteristic? = null
+              private var bleConnected = false
 
               private lateinit var connDot: View
               private lateinit var connText: TextView
+              private lateinit var connIpText: TextView
               private lateinit var connectBtn: MaterialButton
               private lateinit var modeText: TextView
               private lateinit var tdsInValue: TextView
@@ -991,7 +955,6 @@ jobs:
               private lateinit var cardControls: MaterialCardView
               private lateinit var cardResource: MaterialCardView
               private lateinit var cardCalibration: MaterialCardView
-              private lateinit var cardWifi: MaterialCardView
               private lateinit var cardFlushParams: MaterialCardView
 
               private lateinit var rowCalTds: LinearLayout
@@ -1010,9 +973,6 @@ jobs:
               private lateinit var membBar: LinearProgressIndicator
               private lateinit var membPct: TextView
 
-              private lateinit var ipText: TextView
-              private lateinit var otaBtn: MaterialButton
-
               private var currentIp: String? = null
               private var currentTdsIn: Int = 0
               private var currentTdsOut: Int = 0
@@ -1024,17 +984,37 @@ jobs:
 
               private var wifiIp: String? = null
               private var useWifi = false
+              private var wifiPollOk = false
               private val httpExecutor = Executors.newSingleThreadExecutor()
+              private val mainHandler = Handler(Looper.getMainLooper())
+
+              private val wifiPollRunnable = object : Runnable {
+                  override fun run() {
+                      if (!useWifi || wifiIp == null) return
+                      val r = this
+                      httpGet("/status") { text ->
+                          if (text != null) {
+                              wifiPollOk = true
+                              parseStatus(text)
+                          } else {
+                              wifiPollOk = false
+                          }
+                          updateTopBar()
+                          if (useWifi && wifiIp != null) {
+                              mainHandler.postDelayed(r, 1500)
+                          }
+                      }
+                  }
+              }
 
               private val sectionTitles = linkedMapOf(
                   "status"      to "Статус системы",
                   "controls"    to "Управление (Старт/Стоп)",
                   "resource"    to "Ресурс фильтров",
                   "flushparams" to "Параметры промывки",
-                  "calibration" to "Калибровка",
-                  "wifi"        to "WiFi и OTA"
+                  "calibration" to "Калибровка"
               )
-              private val defaultOrder = "status,controls,resource,flushparams,calibration,wifi"
+              private val defaultOrder = "status,controls,resource,flushparams,calibration"
 
               companion object {
                   const val CHANNEL_ID = "ro_alerts"
@@ -1051,6 +1031,7 @@ jobs:
 
                   connDot       = findViewById(R.id.connDot)
                   connText      = findViewById(R.id.connText)
+                  connIpText    = findViewById(R.id.connIpText)
                   connectBtn    = findViewById(R.id.connectBtn)
                   modeText      = findViewById(R.id.modeText)
                   tdsInValue    = findViewById(R.id.tdsInValue)
@@ -1064,7 +1045,6 @@ jobs:
                   cardControls     = findViewById(R.id.cardControls)
                   cardResource     = findViewById(R.id.cardResource)
                   cardCalibration  = findViewById(R.id.cardCalibration)
-                  cardWifi         = findViewById(R.id.cardWifi)
                   cardFlushParams  = findViewById(R.id.cardFlushParams)
 
                   rowCalTds    = findViewById(R.id.rowCalTds)
@@ -1078,9 +1058,6 @@ jobs:
                   udfBar  = findViewById(R.id.udfBar);  udfPct  = findViewById(R.id.udfPct)
                   ctoBar  = findViewById(R.id.ctoBar);  ctoPct  = findViewById(R.id.ctoPct)
                   membBar = findViewById(R.id.membBar); membPct = findViewById(R.id.membPct)
-
-                  ipText = findViewById(R.id.ipText)
-                  otaBtn = findViewById(R.id.otaBtn)
 
                   btManager = getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
                   btAdapter = btManager.adapter
@@ -1099,8 +1076,6 @@ jobs:
                   calTdsOutBtn.setOnClickListener { showTdsCalDialog("OUT", currentTdsOut) }
                   calFlowInBtn.setOnClickListener  { showFlowCalDialog("IN") }
                   calFlowOutBtn.setOnClickListener { showFlowCalDialog("OUT") }
-                  findViewById<MaterialButton>(R.id.wifiBtn).setOnClickListener { showWifiDialog() }
-                  otaBtn.setOnClickListener { openOtaPage() }
 
                   findViewById<View>(R.id.btnSettings).setOnClickListener { showSettingsDialog() }
                   findViewById<View>(R.id.tvHideCal).setOnClickListener {
@@ -1110,24 +1085,41 @@ jobs:
                       Toast.makeText(this, "Калибровка скрыта. Включить можно в ⚙ Настройки", Toast.LENGTH_SHORT).show()
                   }
 
-                  val ipInput = findViewById<EditText>(R.id.ipInput)
-                  findViewById<MaterialButton>(R.id.wifiConnectBtn).setOnClickListener {
-                      val ip = ipInput.text.toString().trim()
-                      if (ip.isNotEmpty()) {
-                          wifiIp = ip
-                          useWifi = true
-                          Toast.makeText(this, "Wi-Fi режим: $ip", Toast.LENGTH_SHORT).show()
-                          fetchWifiStatus()
-                      }
-                  }
-
                   findViewById<MaterialButton>(R.id.saveFlushBtn).setOnClickListener {
                       saveFlushParams()
                   }
 
                   applyLayoutSettings()
+                  updateTopBar()
                   createNotificationChannel()
                   requestPermissions()
+              }
+
+              private fun updateTopBar() {
+                  val isWifi = useWifi && wifiIp != null
+                  val connected = if (isWifi) wifiPollOk else bleConnected
+                  val waiting = if (isWifi) !wifiPollOk else !bleConnected
+
+                  val dotColor = when {
+                      connected -> Color.parseColor("#4CAF50")
+                      waiting && (isWifi || bleConnected) -> Color.parseColor("#FFA000")
+                      else -> Color.parseColor("#9E9E9E")
+                  }
+                  connDot.backgroundTintList = ColorStateList.valueOf(dotColor)
+                  connText.text = if (isWifi) "Wi-Fi" else "BT"
+
+                  connIpText.text = when {
+                      isWifi -> wifiIp ?: "—"
+                      bleConnected -> if (!currentIp.isNullOrEmpty()) currentIp else "connected"
+                      else -> "Offline"
+                  }
+              }
+
+              private fun startWifiPoll() {
+                  mainHandler.removeCallbacks(wifiPollRunnable)
+                  wifiPollOk = false
+                  updateTopBar()
+                  mainHandler.post(wifiPollRunnable)
               }
 
               private fun httpGet(path: String, onDone: (String?) -> Unit) {
@@ -1145,12 +1137,6 @@ jobs:
                       } catch (_: Exception) {
                           runOnUiThread { onDone(null) }
                       }
-                  }
-              }
-
-              private fun fetchWifiStatus() {
-                  httpGet("/status") { text ->
-                      if (text != null) parseStatus(text)
                   }
               }
 
@@ -1210,8 +1196,7 @@ jobs:
                       "controls"    to cardControls,
                       "resource"    to cardResource,
                       "flushparams" to cardFlushParams,
-                      "calibration" to cardCalibration,
-                      "wifi"        to cardWifi
+                      "calibration" to cardCalibration
                   )
 
                   cardsContainer.removeAllViews()
@@ -1241,6 +1226,7 @@ jobs:
                   var calTdsOut  = prefs.getBoolean("vis_cal_tds_out", true)
                   var calFlowIn  = prefs.getBoolean("vis_cal_flow_in", true)
                   var calFlowOut = prefs.getBoolean("vis_cal_flow_out", false)
+                  var tempIp     = wifiIp ?: currentIp ?: ""
 
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
@@ -1250,6 +1236,7 @@ jobs:
 
                   fun renderRows() {
                       container.removeAllViews()
+
                       val h1 = TextView(this).apply {
                           text = "Карточки на главном экране"
                           textSize = 16f
@@ -1301,13 +1288,13 @@ jobs:
                           container.addView(row)
                       }
 
-                      val div = View(this).apply {
+                      val div1 = View(this).apply {
                           setBackgroundColor(Color.parseColor("#D0D0D0"))
                           layoutParams = LinearLayout.LayoutParams(
                               LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
                           ).apply { topMargin = dp(12); bottomMargin = dp(12) }
                       }
-                      container.addView(div)
+                      container.addView(div1)
 
                       val h2 = TextView(this).apply {
                           text = "Кнопки внутри карточки «Калибровка»"
@@ -1330,11 +1317,93 @@ jobs:
                           }
                           container.addView(cb)
                       }
+
+                      val div2 = View(this).apply {
+                          setBackgroundColor(Color.parseColor("#D0D0D0"))
+                          layoutParams = LinearLayout.LayoutParams(
+                              LinearLayout.LayoutParams.MATCH_PARENT, dp(1)
+                          ).apply { topMargin = dp(12); bottomMargin = dp(12) }
+                      }
+                      container.addView(div2)
+
+                      val h3 = TextView(this).apply {
+                          text = "Wi-Fi и OTA"
+                          textSize = 16f
+                          setTypeface(typeface, android.graphics.Typeface.BOLD)
+                          setPadding(0, 0, 0, dp(8))
+                      }
+                      container.addView(h3)
+
+                      val ipInfo = TextView(this).apply {
+                          text = "IP контроллера: ${currentIp ?: "неизвестен"}"
+                          textSize = 13f
+                          setPadding(0, 0, 0, dp(6))
+                      }
+                      container.addView(ipInfo)
+
+                      val wifiCfgBtn = MaterialButton(this).apply {
+                          text = "Настроить Wi-Fi (поиск сетей)"
+                          setOnClickListener {
+                              showWifiDialog()
+                          }
+                      }
+                      container.addView(wifiCfgBtn)
+
+                      val ipEt = EditText(this).apply {
+                          hint = "IP контроллера (например, 192.168.1.55)"
+                          setText(tempIp)
+                          addTextChangedListener(object : TextWatcher {
+                              override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                              override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                              override fun afterTextChanged(s: Editable?) { tempIp = s?.toString() ?: "" }
+                          })
+                      }
+                      container.addView(ipEt)
+
+                      val rowBtns = LinearLayout(this).apply {
+                          orientation = LinearLayout.HORIZONTAL
+                          setPadding(0, dp(6), 0, dp(6))
+                      }
+
+                      val wifiConnBtn = MaterialButton(this).apply {
+                          text = "Wi-Fi"
+                          setOnClickListener {
+                              val ip = tempIp.trim()
+                              if (ip.isNotEmpty()) {
+                                  wifiIp = ip
+                                  useWifi = true
+                                  startWifiPoll()
+                                  Toast.makeText(this@MainActivity, "Режим Wi-Fi: $ip", Toast.LENGTH_SHORT).show()
+                              } else {
+                                  Toast.makeText(this@MainActivity, "Введите IP", Toast.LENGTH_SHORT).show()
+                              }
+                          }
+                      }
+                      rowBtns.addView(wifiConnBtn)
+
+                      val btBtn = MaterialButton(this).apply {
+                          text = "Bluetooth"
+                          setOnClickListener {
+                              useWifi = false
+                              mainHandler.removeCallbacks(wifiPollRunnable)
+                              updateTopBar()
+                              Toast.makeText(this@MainActivity, "Режим Bluetooth", Toast.LENGTH_SHORT).show()
+                          }
+                      }
+                      rowBtns.addView(btBtn)
+                      container.addView(rowBtns)
+
+                      val otaBtnDlg = MaterialButton(this).apply {
+                          text = "OTA обновление"
+                          setOnClickListener { openOtaPage() }
+                      }
+                      container.addView(otaBtnDlg)
                   }
+
                   renderRows()
 
                   AlertDialog.Builder(this)
-                      .setTitle("Настройки главного экрана")
+                      .setTitle("Настройки")
                       .setView(scroll)
                       .setPositiveButton("Применить") { _, _ ->
                           val ed = prefs.edit()
@@ -1358,7 +1427,7 @@ jobs:
                           ed.apply()
                           applyLayoutSettings()
                       }
-                      .setNegativeButton("Отмена", null)
+                      .setNegativeButton("Закрыть", null)
                       .show()
               }
 
@@ -1405,7 +1474,7 @@ jobs:
                       != PackageManager.PERMISSION_GRANTED) { requestPermissions(); return }
                   connectBtn.isEnabled = false
                   connectBtn.text = "Сканирую..."
-                  updateConnectionUi(false, "Searching")
+                  updateTopBar()
                   btAdapter.bluetoothLeScanner.startScan(object : ScanCallback() {
                       override fun onScanResult(type: Int, result: ScanResult) {
                           if (result.device.name?.contains("RO-ESP32") == true) {
@@ -1429,12 +1498,14 @@ jobs:
                                   ActivityCompat.checkSelfPermission(this@MainActivity,
                                       Manifest.permission.BLUETOOTH_CONNECT)
                                   != PackageManager.PERMISSION_GRANTED) return@runOnUiThread
+                              bleConnected = true
                               g.requestMtu(512)
-                              updateConnectionUi(true, "Connected")
+                              updateTopBar()
                           } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                              updateConnectionUi(false, "Offline")
+                              bleConnected = false
+                              updateTopBar()
                               connectBtn.isEnabled = true
-                              connectBtn.text = "Подключиться"
+                              connectBtn.text = "Подключиться по Bluetooth"
                           }
                       }
                   }
@@ -1466,13 +1537,6 @@ jobs:
                       val json = value.toString(Charsets.UTF_8)
                       runOnUiThread { parseStatus(json) }
                   }
-              }
-
-              private fun updateConnectionUi(connected: Boolean, text: String) {
-                  connText.text = text
-                  connDot.backgroundTintList = ColorStateList.valueOf(
-                      if (connected) Color.parseColor("#4CAF50") else Color.parseColor("#9E9E9E")
-                  )
               }
 
               private fun sendCommand(cmd: String) {
@@ -1599,8 +1663,8 @@ jobs:
               }
 
               private fun openOtaPage() {
-                  val ip = currentIp ?: run {
-                      Toast.makeText(this, "Сначала настройте WiFi", Toast.LENGTH_SHORT).show(); return
+                  val ip = currentIp ?: wifiIp ?: run {
+                      Toast.makeText(this, "Сначала настройте WiFi / получите IP", Toast.LENGTH_SHORT).show(); return
                   }
                   startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://$ip/update")))
               }
@@ -1689,10 +1753,11 @@ jobs:
 
                       val ip = o.optString("ip", "")
                       if (ip.isNotEmpty()) {
-                          currentIp = ip; ipText.text = "IP: $ip"; otaBtn.isEnabled = true
+                          currentIp = ip
                       } else {
-                          currentIp = null; ipText.text = "IP: не подключено к WiFi"; otaBtn.isEnabled = false
+                          currentIp = null
                       }
+                      updateTopBar()
                   } catch (e: Exception) {
                       Toast.makeText(this, "Ошибка разбора: $json", Toast.LENGTH_SHORT).show()
                   }
@@ -1727,6 +1792,7 @@ jobs:
 
               override fun onDestroy() {
                   super.onDestroy()
+                  mainHandler.removeCallbacks(wifiPollRunnable)
                   httpExecutor.shutdown()
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                       ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
@@ -1742,5 +1808,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-v7-apk
+          name: ro-controller-v8-apk
           path: app/build/outputs/apk/debug/*.apk
