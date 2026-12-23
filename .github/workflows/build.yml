@@ -86,8 +86,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 14
-                  versionName "7.4"
+                  versionCode 15
+                  versionName "7.5"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -357,34 +357,50 @@ jobs:
                                           android:background="@color/chip_blue_bg"/>
                                   </LinearLayout>
 
-                                  <LinearLayout
+                                  <HorizontalScrollView
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
                                       android:layout_marginTop="8dp"
-                                      android:orientation="horizontal"
-                                      android:gravity="center_vertical">
-                                      <TextView android:id="@+id/modeText"
+                                      android:scrollbars="none">
+                                      <LinearLayout
                                           android:layout_width="wrap_content"
                                           android:layout_height="wrap_content"
-                                          android:paddingHorizontal="12dp"
-                                          android:paddingVertical="4dp"
-                                          android:text="IDLE"
-                                          android:textColor="@color/status_gray"
-                                          android:textSize="13sp"
-                                          android:textStyle="bold"
-                                          android:background="@color/chip_gray_bg"/>
-                                      <TextView android:id="@+id/dvdText"
-                                          android:layout_width="wrap_content"
-                                          android:layout_height="wrap_content"
-                                          android:layout_marginStart="8dp"
-                                          android:paddingHorizontal="10dp"
-                                          android:paddingVertical="4dp"
-                                          android:text="ДВД: —"
-                                          android:textColor="@color/status_gray"
-                                          android:textSize="12sp"
-                                          android:textStyle="bold"
-                                          android:background="@color/chip_gray_bg"/>
-                                  </LinearLayout>
+                                          android:orientation="horizontal"
+                                          android:gravity="center_vertical">
+                                          <TextView android:id="@+id/modeText"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:paddingHorizontal="12dp"
+                                              android:paddingVertical="4dp"
+                                              android:text="IDLE"
+                                              android:textColor="@color/status_gray"
+                                              android:textSize="13sp"
+                                              android:textStyle="bold"
+                                              android:background="@color/chip_gray_bg"/>
+                                          <TextView android:id="@+id/waterOkText"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:layout_marginStart="8dp"
+                                              android:paddingHorizontal="10dp"
+                                              android:paddingVertical="4dp"
+                                              android:text="ДНД: —"
+                                              android:textColor="@color/status_gray"
+                                              android:textSize="12sp"
+                                              android:textStyle="bold"
+                                              android:background="@color/chip_gray_bg"/>
+                                          <TextView android:id="@+id/dvdText"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:layout_marginStart="8dp"
+                                              android:paddingHorizontal="10dp"
+                                              android:paddingVertical="4dp"
+                                              android:text="ДВД: —"
+                                              android:textColor="@color/status_gray"
+                                              android:textSize="12sp"
+                                              android:textStyle="bold"
+                                              android:background="@color/chip_gray_bg"/>
+                                      </LinearLayout>
+                                  </HorizontalScrollView>
 
                                   <LinearLayout
                                       android:layout_width="match_parent"
@@ -458,10 +474,18 @@ jobs:
                                       android:text="Селективность: —"
                                       android:textSize="14sp"
                                       android:textColor="?attr/colorOnSurfaceVariant"/>
-                                  <TextView android:id="@+id/warnText"
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/faultLogBtn"
+                                      style="@style/Widget.Material3.Button.TonalButton"
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
                                       android:layout_marginTop="12dp"
+                                      android:text="Журнал аварий (0)"
+                                      app:cornerRadius="12dp"/>
+                                  <TextView android:id="@+id/warnText"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="10dp"
                                       android:padding="12dp"
                                       android:background="@color/chip_orange_bg"
                                       android:textColor="@color/status_orange"
@@ -542,6 +566,89 @@ jobs:
                                       android:textSize="13sp"
                                       android:gravity="center"
                                       android:text="Промывка"
+                                      app:cornerRadius="12dp"/>
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <!-- SERVICE TEST -->
+                          <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardServiceTest"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_marginBottom="16dp"
+                              app:cardCornerRadius="16dp"
+                              app:cardElevation="2dp"
+                              app:strokeWidth="0dp">
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="20dp">
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+                                      <TextView
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:text="Сервисный тест выходов"
+                                          android:textAppearance="?attr/textAppearanceTitleMedium"
+                                          android:textColor="?attr/colorOnSurface"/>
+                                      <TextView
+                                          android:id="@+id/testModeBadge"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:paddingHorizontal="10dp"
+                                          android:paddingVertical="3dp"
+                                          android:text="NONE"
+                                          android:textSize="11sp"
+                                          android:textStyle="bold"
+                                          android:textColor="@color/status_gray"
+                                          android:background="@color/chip_gray_bg"/>
+                                  </LinearLayout>
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="12dp"
+                                      android:orientation="horizontal">
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/testPumpBtn"
+                                          style="@style/Widget.Material3.Button.OutlinedButton"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:layout_marginEnd="4dp"
+                                          android:text="Насос"
+                                          app:cornerRadius="12dp"/>
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/testInBtn"
+                                          style="@style/Widget.Material3.Button.OutlinedButton"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:layout_marginStart="4dp"
+                                          android:layout_marginEnd="4dp"
+                                          android:text="Вход"
+                                          app:cornerRadius="12dp"/>
+                                      <com.google.android.material.button.MaterialButton
+                                          android:id="@+id/testFlushBtn"
+                                          style="@style/Widget.Material3.Button.OutlinedButton"
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:layout_marginStart="4dp"
+                                          android:text="Промывка"
+                                          app:cornerRadius="12dp"/>
+                                  </LinearLayout>
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/testStopBtn"
+                                      style="@style/Widget.Material3.Button.TonalButton"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="8dp"
+                                      android:text="Остановить тест"
                                       app:cornerRadius="12dp"/>
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
@@ -957,6 +1064,7 @@ jobs:
           import com.google.android.material.button.MaterialButton
           import com.google.android.material.card.MaterialCardView
           import com.google.android.material.progressindicator.LinearProgressIndicator
+          import org.json.JSONArray
           import org.json.JSONObject
           import java.net.HttpURLConnection
           import java.net.URL
@@ -965,6 +1073,13 @@ jobs:
           import kotlin.math.roundToInt
 
           class MainActivity : AppCompatActivity() {
+
+              private data class FaultRecord(
+                  val uptimeS: Long,
+                  val reason: String,
+                  val tdsIn: Int,
+                  val tdsOut: Int
+              )
 
               private val SERVICE_UUID = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e")
               private val COMMAND_UUID = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e")
@@ -983,20 +1098,24 @@ jobs:
               private lateinit var connectBtn: MaterialButton
               private lateinit var tanklessBadge: TextView
               private lateinit var modeText: TextView
+              private lateinit var waterOkText: TextView
               private lateinit var dvdText: TextView
               private lateinit var tdsInValue: TextView
               private lateinit var tdsOutValue: TextView
               private lateinit var effText: TextView
+              private lateinit var faultLogBtn: MaterialButton
               private lateinit var errorText: TextView
               private lateinit var warnText: TextView
 
               private lateinit var cardsContainer: LinearLayout
               private lateinit var cardStatus: MaterialCardView
               private lateinit var cardControls: MaterialCardView
+              private lateinit var cardServiceTest: MaterialCardView
               private lateinit var cardResource: MaterialCardView
               private lateinit var cardCalibration: MaterialCardView
               private lateinit var cardFlushParams: MaterialCardView
 
+              private lateinit var testModeBadge: TextView
               private lateinit var rowCalTds: LinearLayout
               private lateinit var rowCalFlow: LinearLayout
               private lateinit var calTdsInBtn: MaterialButton
@@ -1016,8 +1135,10 @@ jobs:
               private var currentIp: String? = null
               private var currentTdsIn: Int = 0
               private var currentTdsOut: Int = 0
+              private var currentTempC: Double = Double.NaN
               private var calFlowPulses: Int = 0
               private val warned = mutableSetOf<String>()
+              private val faultLogs = mutableListOf<FaultRecord>()
 
               private var awaitingWifiList = false
               private var onWifiListReady: ((List<String>) -> Unit)? = null
@@ -1050,11 +1171,12 @@ jobs:
               private val sectionTitles = linkedMapOf(
                   "status"      to "Статус системы",
                   "controls"    to "Управление (Старт/Стоп)",
+                  "servicetest" to "Сервисный тест выходов",
                   "resource"    to "Ресурс фильтров",
                   "flushparams" to "Параметры промывки",
                   "calibration" to "Калибровка"
               )
-              private val defaultOrder = "status,controls,resource,flushparams,calibration"
+              private val defaultOrder = "status,controls,servicetest,resource,flushparams,calibration"
 
               companion object {
                   const val CHANNEL_ID = "ro_alerts"
@@ -1075,20 +1197,24 @@ jobs:
                   connectBtn    = findViewById(R.id.connectBtn)
                   tanklessBadge = findViewById(R.id.tanklessBadge)
                   modeText      = findViewById(R.id.modeText)
+                  waterOkText   = findViewById(R.id.waterOkText)
                   dvdText       = findViewById(R.id.dvdText)
                   tdsInValue    = findViewById(R.id.tdsInValue)
                   tdsOutValue   = findViewById(R.id.tdsOutValue)
                   effText       = findViewById(R.id.effText)
+                  faultLogBtn   = findViewById(R.id.faultLogBtn)
                   errorText     = findViewById(R.id.errorText)
                   warnText      = findViewById(R.id.warnText)
 
                   cardsContainer   = findViewById(R.id.cardsContainer)
                   cardStatus       = findViewById(R.id.cardStatus)
                   cardControls     = findViewById(R.id.cardControls)
+                  cardServiceTest  = findViewById(R.id.cardServiceTest)
                   cardResource     = findViewById(R.id.cardResource)
                   cardCalibration  = findViewById(R.id.cardCalibration)
                   cardFlushParams  = findViewById(R.id.cardFlushParams)
 
+                  testModeBadge = findViewById(R.id.testModeBadge)
                   rowCalTds     = findViewById(R.id.rowCalTds)
                   rowCalFlow    = findViewById(R.id.rowCalFlow)
                   calTdsInBtn   = findViewById(R.id.calTdsInBtn)
@@ -1108,6 +1234,12 @@ jobs:
                   findViewById<MaterialButton>(R.id.startBtn).setOnClickListener   { sendCommand("START") }
                   findViewById<MaterialButton>(R.id.stopBtn).setOnClickListener    { sendCommand("STOP") }
                   findViewById<MaterialButton>(R.id.flushBtn).setOnClickListener   { sendCommand("FLUSH") }
+                  faultLogBtn.setOnClickListener { showFaultLogDialog() }
+
+                  findViewById<MaterialButton>(R.id.testPumpBtn).setOnClickListener  { sendCommand("TEST:PUMP") }
+                  findViewById<MaterialButton>(R.id.testInBtn).setOnClickListener    { sendCommand("TEST:IN") }
+                  findViewById<MaterialButton>(R.id.testFlushBtn).setOnClickListener { sendCommand("TEST:FLUSH") }
+                  findViewById<MaterialButton>(R.id.testStopBtn).setOnClickListener  { sendCommand("TEST:STOP") }
 
                   findViewById<MaterialButton>(R.id.ppReset).setOnClickListener   { confirmReset("PP",  "PP 5 мкм") }
                   findViewById<MaterialButton>(R.id.udfReset).setOnClickListener  { confirmReset("UDF", "UDF уголь") }
@@ -1132,9 +1264,29 @@ jobs:
                   }
 
                   applyLayoutSettings()
+                  applyWaterOkStyle(null)
+                  applyDvdStyle(false)
+                  applyTestModeStyle("NONE")
                   updateTopBar()
                   createNotificationChannel()
                   requestPermissions()
+              }
+
+              private fun showFaultLogDialog() {
+                  val text = if (faultLogs.isEmpty()) {
+                      "Записей об авариях пока нет."
+                  } else {
+                      faultLogs.asReversed().mapIndexed { i, rec ->
+                          val mins = rec.uptimeS / 60
+                          val secs = rec.uptimeS % 60
+                          "${i + 1}. [+${mins}м ${secs}с] ${rec.reason}\n    TDS: ${rec.tdsIn} → ${rec.tdsOut} ppm"
+                      }.joinToString("\n\n")
+                  }
+                  AlertDialog.Builder(this)
+                      .setTitle("Журнал аварий")
+                      .setMessage(text)
+                      .setPositiveButton("Закрыть", null)
+                      .show()
               }
 
               private fun updateTopBar() {
@@ -1237,6 +1389,7 @@ jobs:
                   val map = mapOf(
                       "status"      to cardStatus,
                       "controls"    to cardControls,
+                      "servicetest" to cardServiceTest,
                       "resource"    to cardResource,
                       "flushparams" to cardFlushParams,
                       "calibration" to cardCalibration
@@ -1749,31 +1902,55 @@ jobs:
                   }
               }
 
+              private fun parseFaultLog(arr: JSONArray?) {
+                  if (arr == null) return
+                  faultLogs.clear()
+                  for (i in 0 until arr.length()) {
+                      val item = arr.optJSONObject(i) ?: continue
+                      faultLogs.add(
+                          FaultRecord(
+                              uptimeS = item.optLong("t_s", 0L),
+                              reason  = item.optString("reason", "Авария"),
+                              tdsIn   = item.optInt("tds_in", 0),
+                              tdsOut  = item.optInt("tds_out", 0)
+                          )
+                      )
+                  }
+                  faultLogBtn.text = "Журнал аварий (${faultLogs.size})"
+              }
+
               private fun parseStatus(json: String) {
                   try {
                       val o = JSONObject(json)
                       val tdsIn    = o.optInt("tds_in", 0)
                       val tdsOut   = o.optInt("tds_out", 0)
                       val mode     = o.optString("mode", "IDLE")
+                      val testMode = o.optString("test_mode", "NONE")
                       val err      = o.optString("error", "")
                       val tankless = o.optBoolean("tankless", true)
                       val dvd      = o.optBoolean("dvd", false)
+                      val hasWater = if (o.has("water_ok")) o.optBoolean("water_ok", true) else null
                       val res      = o.optJSONObject("resource")
 
                       currentTdsIn  = tdsIn
                       currentTdsOut = tdsOut
+                      currentTempC  = if (o.has("temp_c")) o.optDouble("temp_c", Double.NaN) else Double.NaN
                       calFlowPulses = o.optInt("cal_flow_pulses", 0)
 
                       tanklessBadge.visibility = if (tankless) View.VISIBLE else View.GONE
+                      applyWaterOkStyle(hasWater)
                       applyDvdStyle(dvd)
+                      applyTestModeStyle(testMode)
+                      parseFaultLog(o.optJSONArray("fault_log"))
 
                       tdsInValue.text  = if (tdsIn  > 0) tdsIn.toString()  else "—"
                       tdsOutValue.text = if (tdsOut > 0) tdsOut.toString() else "—"
 
+                      val tempPart = if (!currentTempC.isNaN()) "  •  %.1f °C".format(currentTempC) else ""
                       if (tdsIn > 0) {
                           val eff = (1.0 - tdsOut.toDouble() / tdsIn) * 100.0
-                          effText.text = "Селективность: %.1f%%".format(eff)
-                      } else effText.text = "Селективность: —"
+                          effText.text = "Селективность: %.1f%%%s".format(eff, tempPart)
+                      } else effText.text = "Селективность: —$tempPart"
 
                       applyModeStyle(mode)
 
@@ -1844,6 +2021,19 @@ jobs:
                   }
               }
 
+              private fun applyWaterOkStyle(waterOk: Boolean?) {
+                  val (label, bg, fg) = when (waterOk) {
+                      true  -> Triple("ДНД: OK", Color.parseColor("#E8F5E9"), Color.parseColor("#2E7D32"))
+                      false -> Triple("ДНД: НЕТ ВОДЫ", Color.parseColor("#FFEBEE"), Color.parseColor("#C62828"))
+                      null  -> Triple("ДНД: —", Color.parseColor("#EEEEEE"), Color.parseColor("#757575"))
+                  }
+                  waterOkText.text = label
+                  waterOkText.setTextColor(fg)
+                  waterOkText.background = GradientDrawable().apply {
+                      setColor(bg); cornerRadius = 24f; setStroke(0, Color.TRANSPARENT)
+                  }
+              }
+
               private fun applyDvdStyle(closed: Boolean) {
                   val (label, bg, fg) = if (closed) {
                       Triple("ДВД: закрыт", Color.parseColor("#FFF3E0"), Color.parseColor("#EF6C00"))
@@ -1857,10 +2047,24 @@ jobs:
                   }
               }
 
+              private fun applyTestModeStyle(testMode: String) {
+                  val (bg, fg) = if (testMode != "NONE" && testMode.isNotEmpty()) {
+                      Color.parseColor("#E3F2FD") to Color.parseColor("#1565C0")
+                  } else {
+                      Color.parseColor("#EEEEEE") to Color.parseColor("#757575")
+                  }
+                  testModeBadge.text = if (testMode.isEmpty()) "NONE" else testMode
+                  testModeBadge.setTextColor(fg)
+                  testModeBadge.background = GradientDrawable().apply {
+                      setColor(bg); cornerRadius = 24f; setStroke(0, Color.TRANSPARENT)
+                  }
+              }
+
               private fun applyModeStyle(mode: String) {
                   val (bg, fg) = when (mode) {
                       "PRODUCE" -> Color.parseColor("#E8F5E9") to Color.parseColor("#2E7D32")
                       "FLUSH"   -> Color.parseColor("#E3F2FD") to Color.parseColor("#1565C0")
+                      "TEST"    -> Color.parseColor("#FFF3E0") to Color.parseColor("#EF6C00")
                       "FAULT"   -> Color.parseColor("#FFEBEE") to Color.parseColor("#C62828")
                       else      -> Color.parseColor("#EEEEEE") to Color.parseColor("#757575")
                   }
@@ -1903,5 +2107,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-v8-apk
+          name: ro-controller-v9-apk
           path: app/build/outputs/apk/debug/*.apk
