@@ -86,8 +86,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 15
-                  versionName "7.5"
+                  versionCode 17
+                  versionName "7.7"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -399,6 +399,18 @@ jobs:
                                               android:textSize="12sp"
                                               android:textStyle="bold"
                                               android:background="@color/chip_gray_bg"/>
+                                          <TextView android:id="@+id/dirtyHoldBadge"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:layout_marginStart="8dp"
+                                              android:paddingHorizontal="10dp"
+                                              android:paddingVertical="4dp"
+                                              android:text="УДЕРЖАНИЕ TDS"
+                                              android:textColor="@color/status_orange"
+                                              android:textSize="12sp"
+                                              android:textStyle="bold"
+                                              android:background="@color/chip_orange_bg"
+                                              android:visibility="gone"/>
                                       </LinearLayout>
                                   </HorizontalScrollView>
 
@@ -473,6 +485,14 @@ jobs:
                                       android:gravity="center"
                                       android:text="Селективность: —"
                                       android:textSize="14sp"
+                                      android:textColor="?attr/colorOnSurfaceVariant"/>
+                                  <TextView android:id="@+id/rejMetricsText"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="4dp"
+                                      android:gravity="center"
+                                      android:text="Сессия: —  •  Тренд: —"
+                                      android:textSize="13sp"
                                       android:textColor="?attr/colorOnSurfaceVariant"/>
                                   <com.google.android.material.button.MaterialButton
                                       android:id="@+id/faultLogBtn"
@@ -1100,9 +1120,11 @@ jobs:
               private lateinit var modeText: TextView
               private lateinit var waterOkText: TextView
               private lateinit var dvdText: TextView
+              private lateinit var dirtyHoldBadge: TextView
               private lateinit var tdsInValue: TextView
               private lateinit var tdsOutValue: TextView
               private lateinit var effText: TextView
+              private lateinit var rejMetricsText: TextView
               private lateinit var faultLogBtn: MaterialButton
               private lateinit var errorText: TextView
               private lateinit var warnText: TextView
@@ -1191,20 +1213,22 @@ jobs:
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
 
-                  connDot       = findViewById(R.id.connDot)
-                  connText      = findViewById(R.id.connText)
-                  connIpText    = findViewById(R.id.connIpText)
-                  connectBtn    = findViewById(R.id.connectBtn)
-                  tanklessBadge = findViewById(R.id.tanklessBadge)
-                  modeText      = findViewById(R.id.modeText)
-                  waterOkText   = findViewById(R.id.waterOkText)
-                  dvdText       = findViewById(R.id.dvdText)
-                  tdsInValue    = findViewById(R.id.tdsInValue)
-                  tdsOutValue   = findViewById(R.id.tdsOutValue)
-                  effText       = findViewById(R.id.effText)
-                  faultLogBtn   = findViewById(R.id.faultLogBtn)
-                  errorText     = findViewById(R.id.errorText)
-                  warnText      = findViewById(R.id.warnText)
+                  connDot        = findViewById(R.id.connDot)
+                  connText       = findViewById(R.id.connText)
+                  connIpText     = findViewById(R.id.connIpText)
+                  connectBtn     = findViewById(R.id.connectBtn)
+                  tanklessBadge  = findViewById(R.id.tanklessBadge)
+                  modeText       = findViewById(R.id.modeText)
+                  waterOkText    = findViewById(R.id.waterOkText)
+                  dvdText        = findViewById(R.id.dvdText)
+                  dirtyHoldBadge = findViewById(R.id.dirtyHoldBadge)
+                  tdsInValue     = findViewById(R.id.tdsInValue)
+                  tdsOutValue    = findViewById(R.id.tdsOutValue)
+                  effText        = findViewById(R.id.effText)
+                  rejMetricsText = findViewById(R.id.rejMetricsText)
+                  faultLogBtn    = findViewById(R.id.faultLogBtn)
+                  errorText      = findViewById(R.id.errorText)
+                  warnText       = findViewById(R.id.warnText)
 
                   cardsContainer   = findViewById(R.id.cardsContainer)
                   cardStatus       = findViewById(R.id.cardStatus)
@@ -1922,15 +1946,19 @@ jobs:
               private fun parseStatus(json: String) {
                   try {
                       val o = JSONObject(json)
-                      val tdsIn    = o.optInt("tds_in", 0)
-                      val tdsOut   = o.optInt("tds_out", 0)
-                      val mode     = o.optString("mode", "IDLE")
-                      val testMode = o.optString("test_mode", "NONE")
-                      val err      = o.optString("error", "")
-                      val tankless = o.optBoolean("tankless", true)
-                      val dvd      = o.optBoolean("dvd", false)
-                      val hasWater = if (o.has("water_ok")) o.optBoolean("water_ok", true) else null
-                      val res      = o.optJSONObject("resource")
+                      val tdsIn      = o.optInt("tds_in", 0)
+                      val tdsOut     = o.optInt("tds_out", 0)
+                      val mode       = o.optString("mode", "IDLE")
+                      val testMode   = o.optString("test_mode", "NONE")
+                      val err        = o.optString("error", "")
+                      val tankless   = o.optBoolean("tankless", true)
+                      val dvd        = o.optBoolean("dvd", false)
+                      val dirtyHold  = o.optBoolean("dirty_hold", false)
+                      val hasWater   = if (o.has("water_ok")) o.optBoolean("water_ok", true) else null
+                      val rejInst    = if (o.has("rej_inst")) o.optDouble("rej_inst", Double.NaN) else Double.NaN
+                      val rejSession = o.optDouble("rej_session", -1.0)
+                      val rejTrend   = o.optDouble("rej_trend", -1.0)
+                      val res        = o.optJSONObject("resource")
 
                       currentTdsIn  = tdsIn
                       currentTdsOut = tdsOut
@@ -1938,6 +1966,7 @@ jobs:
                       calFlowPulses = o.optInt("cal_flow_pulses", 0)
 
                       tanklessBadge.visibility = if (tankless) View.VISIBLE else View.GONE
+                      dirtyHoldBadge.visibility = if (dirtyHold) View.VISIBLE else View.GONE
                       applyWaterOkStyle(hasWater)
                       applyDvdStyle(dvd)
                       applyTestModeStyle(testMode)
@@ -1947,10 +1976,18 @@ jobs:
                       tdsOutValue.text = if (tdsOut > 0) tdsOut.toString() else "—"
 
                       val tempPart = if (!currentTempC.isNaN()) "  •  %.1f °C".format(currentTempC) else ""
-                      if (tdsIn > 0) {
-                          val eff = (1.0 - tdsOut.toDouble() / tdsIn) * 100.0
-                          effText.text = "Селективность: %.1f%%%s".format(eff, tempPart)
-                      } else effText.text = "Селективность: —$tempPart"
+                      val effVal = if (!rejInst.isNaN() && tdsIn > 0) rejInst
+                                   else if (tdsIn > 0) (1.0 - tdsOut.toDouble() / tdsIn) * 100.0
+                                   else Double.NaN
+                      effText.text = if (!effVal.isNaN()) {
+                          "Селективность: %.1f%%%s".format(effVal, tempPart)
+                      } else {
+                          "Селективность: —$tempPart"
+                      }
+
+                      val sesStr   = if (rejSession >= 0.0) "%.1f%%".format(rejSession) else "—"
+                      val trendStr = if (rejTrend   >= 0.0) "%.1f%%".format(rejTrend)   else "—"
+                      rejMetricsText.text = "Сессия: $sesStr  •  Тренд: $trendStr"
 
                       applyModeStyle(mode)
 
@@ -1959,6 +1996,7 @@ jobs:
                           if ("err_warn" !in warned) { warned += "err_warn"; notifyAlert("RO: авария", err) }
                       } else errorText.visibility = View.GONE
 
+                      val warns = mutableListOf<String>()
                       if (res != null) {
                           val pp   = res.optInt("pp", 0)
                           val udf  = res.optInt("udf", 0)
@@ -1969,15 +2007,10 @@ jobs:
                           setBar(ctoBar,  ctoPct,  cto,  res.optDouble("cto_l", 0.0))
                           setBar(membBar, membPct, memb, res.optDouble("memb_l", 0.0))
 
-                          val warns = mutableListOf<String>()
                           if (pp   >= 85) warns += "PP"
                           if (udf  >= 85) warns += "UDF"
                           if (cto  >= 85) warns += "CTO"
                           if (memb >= 85) warns += "MEMB"
-                          if (warns.isNotEmpty()) {
-                              warnText.text = "⚠ Скоро замена: ${warns.joinToString(", ")}"
-                              warnText.visibility = View.VISIBLE
-                          } else warnText.visibility = View.GONE
 
                           val map = mapOf("pp" to pp, "udf" to udf, "cto" to cto, "memb" to memb)
                           for ((key, pct) in map) {
@@ -1987,6 +2020,25 @@ jobs:
                               }
                           }
                       }
+
+                      val rejDrop = (rejSession >= 0.0 && rejTrend >= 0.0 && (rejTrend - rejSession) > 10.0)
+                      if (rejDrop) {
+                          warns += "Селективность %.1f%% (тренд %.1f%%)".format(rejSession, rejTrend)
+                          if ("warn_rej_drop" !in warned) {
+                              warned += "warn_rej_drop"
+                              notifyAlert(
+                                  "RO: падение селективности",
+                                  "Сессия %.1f%% vs тренд %.1f%%".format(rejSession, rejTrend)
+                              )
+                          }
+                      } else {
+                          warned.remove("warn_rej_drop")
+                      }
+
+                      if (warns.isNotEmpty()) {
+                          warnText.text = "⚠ Скоро замена / внимание: ${warns.joinToString(", ")}"
+                          warnText.visibility = View.VISIBLE
+                      } else warnText.visibility = View.GONE
 
                       if (awaitingWifiList) {
                           val arr = o.optJSONArray("wifi_list")
@@ -2107,5 +2159,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-v9-apk
+          name: ro-controller-v11-apk
           path: app/build/outputs/apk/debug/*.apk
