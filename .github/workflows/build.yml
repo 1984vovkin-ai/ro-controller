@@ -86,8 +86,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 13
-                  versionName "7.3"
+                  versionCode 14
+                  versionName "7.4"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -332,23 +332,60 @@ jobs:
                                   android:layout_height="wrap_content"
                                   android:orientation="vertical"
                                   android:padding="20dp">
-                                  <TextView
-                                      android:layout_width="wrap_content"
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
-                                      android:text="Статус системы"
-                                      android:textAppearance="?attr/textAppearanceTitleMedium"
-                                      android:textColor="?attr/colorOnSurface"/>
-                                  <TextView android:id="@+id/modeText"
-                                      android:layout_width="wrap_content"
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+                                      <TextView
+                                          android:layout_width="0dp"
+                                          android:layout_height="wrap_content"
+                                          android:layout_weight="1"
+                                          android:text="Статус системы"
+                                          android:textAppearance="?attr/textAppearanceTitleMedium"
+                                          android:textColor="?attr/colorOnSurface"/>
+                                      <TextView
+                                          android:id="@+id/tanklessBadge"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:paddingHorizontal="10dp"
+                                          android:paddingVertical="3dp"
+                                          android:text="ПРЯМОТОК"
+                                          android:textSize="11sp"
+                                          android:textStyle="bold"
+                                          android:textColor="@color/brand_primary"
+                                          android:background="@color/chip_blue_bg"/>
+                                  </LinearLayout>
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
-                                      android:layout_marginTop="6dp"
-                                      android:paddingHorizontal="12dp"
-                                      android:paddingVertical="4dp"
-                                      android:text="IDLE"
-                                      android:textColor="@color/status_gray"
-                                      android:textSize="13sp"
-                                      android:textStyle="bold"
-                                      android:background="@color/chip_gray_bg"/>
+                                      android:layout_marginTop="8dp"
+                                      android:orientation="horizontal"
+                                      android:gravity="center_vertical">
+                                      <TextView android:id="@+id/modeText"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:paddingHorizontal="12dp"
+                                          android:paddingVertical="4dp"
+                                          android:text="IDLE"
+                                          android:textColor="@color/status_gray"
+                                          android:textSize="13sp"
+                                          android:textStyle="bold"
+                                          android:background="@color/chip_gray_bg"/>
+                                      <TextView android:id="@+id/dvdText"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:layout_marginStart="8dp"
+                                          android:paddingHorizontal="10dp"
+                                          android:paddingVertical="4dp"
+                                          android:text="ДВД: —"
+                                          android:textColor="@color/status_gray"
+                                          android:textSize="12sp"
+                                          android:textStyle="bold"
+                                          android:background="@color/chip_gray_bg"/>
+                                  </LinearLayout>
+
                                   <LinearLayout
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
@@ -944,7 +981,9 @@ jobs:
               private lateinit var connText: TextView
               private lateinit var connIpText: TextView
               private lateinit var connectBtn: MaterialButton
+              private lateinit var tanklessBadge: TextView
               private lateinit var modeText: TextView
+              private lateinit var dvdText: TextView
               private lateinit var tdsInValue: TextView
               private lateinit var tdsOutValue: TextView
               private lateinit var effText: TextView
@@ -1034,7 +1073,9 @@ jobs:
                   connText      = findViewById(R.id.connText)
                   connIpText    = findViewById(R.id.connIpText)
                   connectBtn    = findViewById(R.id.connectBtn)
+                  tanklessBadge = findViewById(R.id.tanklessBadge)
                   modeText      = findViewById(R.id.modeText)
+                  dvdText       = findViewById(R.id.dvdText)
                   tdsInValue    = findViewById(R.id.tdsInValue)
                   tdsOutValue   = findViewById(R.id.tdsOutValue)
                   effText       = findViewById(R.id.effText)
@@ -1525,7 +1566,8 @@ jobs:
                       runOnUiThread {
                           if (newState == BluetoothProfile.STATE_CONNECTED) {
                               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                                  ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.BLUETOOTH_CONNECT)
+                                  ActivityCompat.checkSelfPermission(this@MainActivity,
+                                      Manifest.permission.BLUETOOTH_CONNECT)
                                   != PackageManager.PERMISSION_GRANTED) return@runOnUiThread
                               bleConnected = true
                               g.requestMtu(512)
@@ -1710,15 +1752,20 @@ jobs:
               private fun parseStatus(json: String) {
                   try {
                       val o = JSONObject(json)
-                      val tdsIn  = o.optInt("tds_in", 0)
-                      val tdsOut = o.optInt("tds_out", 0)
-                      val mode   = o.optString("mode", "IDLE")
-                      val err    = o.optString("error", "")
-                      val res    = o.optJSONObject("resource")
+                      val tdsIn    = o.optInt("tds_in", 0)
+                      val tdsOut   = o.optInt("tds_out", 0)
+                      val mode     = o.optString("mode", "IDLE")
+                      val err      = o.optString("error", "")
+                      val tankless = o.optBoolean("tankless", true)
+                      val dvd      = o.optBoolean("dvd", false)
+                      val res      = o.optJSONObject("resource")
 
                       currentTdsIn  = tdsIn
                       currentTdsOut = tdsOut
                       calFlowPulses = o.optInt("cal_flow_pulses", 0)
+
+                      tanklessBadge.visibility = if (tankless) View.VISIBLE else View.GONE
+                      applyDvdStyle(dvd)
 
                       tdsInValue.text  = if (tdsIn  > 0) tdsIn.toString()  else "—"
                       tdsOutValue.text = if (tdsOut > 0) tdsOut.toString() else "—"
@@ -1794,6 +1841,19 @@ jobs:
                       updateTopBar()
                   } catch (e: Exception) {
                       Toast.makeText(this, "Ошибка разбора: $json", Toast.LENGTH_SHORT).show()
+                  }
+              }
+
+              private fun applyDvdStyle(closed: Boolean) {
+                  val (label, bg, fg) = if (closed) {
+                      Triple("ДВД: закрыт", Color.parseColor("#FFF3E0"), Color.parseColor("#EF6C00"))
+                  } else {
+                      Triple("ДВД: открыт", Color.parseColor("#E8F5E9"), Color.parseColor("#2E7D32"))
+                  }
+                  dvdText.text = label
+                  dvdText.setTextColor(fg)
+                  dvdText.background = GradientDrawable().apply {
+                      setColor(bg); cornerRadius = 24f; setStroke(0, Color.TRANSPARENT)
                   }
               }
 
