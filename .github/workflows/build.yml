@@ -86,8 +86,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 12
-                  versionName "7.2"
+                  versionCode 13
+                  versionName "7.3"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -116,6 +116,7 @@ jobs:
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
               <application
                   android:allowBackup="true"
+                  android:usesCleartextTraffic="true"
                   android:icon="@mipmap/ic_launcher"
                   android:roundIcon="@mipmap/ic_launcher"
                   android:label="RO Controller"
@@ -934,7 +935,7 @@ jobs:
               private val CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
               private lateinit var btManager: BluetoothManager
-              private lateinit var btAdapter: BluetoothAdapter
+              private var btAdapter: BluetoothAdapter? = null
               private var gatt: BluetoothGatt? = null
               private var commandChar: BluetoothGattCharacteristic? = null
               private var bleConnected = false
@@ -1047,11 +1048,11 @@ jobs:
                   cardCalibration  = findViewById(R.id.cardCalibration)
                   cardFlushParams  = findViewById(R.id.cardFlushParams)
 
-                  rowCalTds    = findViewById(R.id.rowCalTds)
-                  rowCalFlow   = findViewById(R.id.rowCalFlow)
-                  calTdsInBtn  = findViewById(R.id.calTdsInBtn)
-                  calTdsOutBtn = findViewById(R.id.calTdsOutBtn)
-                  calFlowInBtn = findViewById(R.id.calFlowInBtn)
+                  rowCalTds     = findViewById(R.id.rowCalTds)
+                  rowCalFlow    = findViewById(R.id.rowCalFlow)
+                  calTdsInBtn   = findViewById(R.id.calTdsInBtn)
+                  calTdsOutBtn  = findViewById(R.id.calTdsOutBtn)
+                  calFlowInBtn  = findViewById(R.id.calFlowInBtn)
                   calFlowOutBtn = findViewById(R.id.calFlowOutBtn)
 
                   ppBar   = findViewById(R.id.ppBar);   ppPct   = findViewById(R.id.ppPct)
@@ -1072,8 +1073,8 @@ jobs:
                   findViewById<MaterialButton>(R.id.ctoReset).setOnClickListener  { confirmReset("CTO", "CTO блок") }
                   findViewById<MaterialButton>(R.id.membReset).setOnClickListener { confirmReset("MEMB","Мембрана") }
 
-                  calTdsInBtn.setOnClickListener  { showTdsCalDialog("IN",  currentTdsIn) }
-                  calTdsOutBtn.setOnClickListener { showTdsCalDialog("OUT", currentTdsOut) }
+                  calTdsInBtn.setOnClickListener   { showTdsCalDialog("IN",  currentTdsIn) }
+                  calTdsOutBtn.setOnClickListener  { showTdsCalDialog("OUT", currentTdsOut) }
                   calFlowInBtn.setOnClickListener  { showFlowCalDialog("IN") }
                   calFlowOutBtn.setOnClickListener { showFlowCalDialog("OUT") }
 
@@ -1125,9 +1126,10 @@ jobs:
               private fun httpGet(path: String, onDone: (String?) -> Unit) {
                   val ip = wifiIp
                   if (ip == null) { onDone(null); return }
+                  if (httpExecutor.isShutdown) { onDone(null); return }
                   httpExecutor.execute {
                       try {
-                          val conn = URL("http://$ip:8080$path").openConnection() as HttpURLConnection
+                          val conn = URL("http://$ip$path").openConnection() as HttpURLConnection
                           conn.connectTimeout = 3000
                           conn.readTimeout = 3000
                           val code = conn.responseCode
@@ -1343,9 +1345,7 @@ jobs:
 
                       val wifiCfgBtn = MaterialButton(this).apply {
                           text = "Настроить Wi-Fi (поиск сетей)"
-                          setOnClickListener {
-                              showWifiDialog()
-                          }
+                          setOnClickListener { showWifiDialog() }
                       }
                       container.addView(wifiCfgBtn)
 
@@ -1469,25 +1469,55 @@ jobs:
               }
 
               private fun scanAndConnect() {
+                  val adapter = btAdapter
+                  if (adapter == null || !adapter.isEnabled) {
+                      Toast.makeText(this, "Включите Bluetooth", Toast.LENGTH_SHORT).show()
+                      return
+                  }
+                  val scanner = adapter.bluetoothLeScanner ?: run {
+                      Toast.makeText(this, "BLE сканер недоступен", Toast.LENGTH_SHORT).show()
+                      return
+                  }
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                       ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN)
                       != PackageManager.PERMISSION_GRANTED) { requestPermissions(); return }
+
                   connectBtn.isEnabled = false
                   connectBtn.text = "Сканирую..."
                   updateTopBar()
-                  btAdapter.bluetoothLeScanner.startScan(object : ScanCallback() {
+
+                  var found = false
+                  val cb = object : ScanCallback() {
                       override fun onScanResult(type: Int, result: ScanResult) {
+                          if (found) return
                           if (result.device.name?.contains("RO-ESP32") == true) {
-                              btAdapter.bluetoothLeScanner.stopScan(this)
+                              found = true
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                                  ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.BLUETOOTH_SCAN)
+                                  == PackageManager.PERMISSION_GRANTED) {
+                                  scanner.stopScan(this)
+                              }
                               runOnUiThread { connectBtn.text = "Подключение..." }
                               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                                  ActivityCompat.checkSelfPermission(this@MainActivity,
-                                      Manifest.permission.BLUETOOTH_CONNECT)
+                                  ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.BLUETOOTH_CONNECT)
                                   != PackageManager.PERMISSION_GRANTED) return
                               gatt = result.device.connectGatt(this@MainActivity, false, gattCb)
                           }
                       }
-                  })
+                  }
+                  scanner.startScan(cb)
+                  mainHandler.postDelayed({
+                      if (!found && !bleConnected) {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                              ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN)
+                              == PackageManager.PERMISSION_GRANTED) {
+                              scanner.stopScan(cb)
+                          }
+                          connectBtn.isEnabled = true
+                          connectBtn.text = "Подключиться по Bluetooth"
+                          Toast.makeText(this, "Устройство RO-ESP32 не найдено", Toast.LENGTH_SHORT).show()
+                      }
+                  }, 10000)
               }
 
               private val gattCb = object : BluetoothGattCallback() {
@@ -1495,8 +1525,7 @@ jobs:
                       runOnUiThread {
                           if (newState == BluetoothProfile.STATE_CONNECTED) {
                               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                                  ActivityCompat.checkSelfPermission(this@MainActivity,
-                                      Manifest.permission.BLUETOOTH_CONNECT)
+                                  ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.BLUETOOTH_CONNECT)
                                   != PackageManager.PERMISSION_GRANTED) return@runOnUiThread
                               bleConnected = true
                               g.requestMtu(512)
@@ -1518,13 +1547,15 @@ jobs:
                   override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
                       val svc = g.getService(SERVICE_UUID) ?: return
                       commandChar = svc.getCharacteristic(COMMAND_UUID)
-                      val statusChar = svc.getCharacteristic(STATUS_UUID)
-                      g.setCharacteristicNotification(statusChar, true)
-                      val desc = statusChar.getDescriptor(CCCD_UUID) ?: return
-                      desc.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                      val statusChar = svc.getCharacteristic(STATUS_UUID) ?: return
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                           ActivityCompat.checkSelfPermission(this@MainActivity, Manifest.permission.BLUETOOTH_CONNECT)
                           != PackageManager.PERMISSION_GRANTED) return
+                      g.setCharacteristicNotification(statusChar, true)
+                      val desc = statusChar.getDescriptor(CCCD_UUID) ?: return
+                      @Suppress("DEPRECATION")
+                      desc.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                      @Suppress("DEPRECATION")
                       g.writeDescriptor(desc)
                       runOnUiThread { connectBtn.text = "Подключено"; connectBtn.isEnabled = false }
                   }
@@ -1550,11 +1581,11 @@ jobs:
                       Toast.makeText(this, "Нет соединения", Toast.LENGTH_SHORT).show()
                       return
                   }
-                  @Suppress("DEPRECATION")
-                  ch.value = cmd.toByteArray(Charsets.UTF_8)
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                       ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
                       != PackageManager.PERMISSION_GRANTED) return
+                  @Suppress("DEPRECATION")
+                  ch.value = cmd.toByteArray(Charsets.UTF_8)
                   @Suppress("DEPRECATION")
                   gatt?.writeCharacteristic(ch)
               }
@@ -1669,6 +1700,13 @@ jobs:
                   startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://$ip/update")))
               }
 
+              private fun setTextIfNotFocused(id: Int, value: String) {
+                  val et = findViewById<EditText>(id)
+                  if (!et.hasFocus() && et.text.toString() != value) {
+                      et.setText(value)
+                  }
+              }
+
               private fun parseStatus(json: String) {
                   try {
                       val o = JSONObject(json)
@@ -1742,21 +1780,17 @@ jobs:
 
                       val fl = o.optJSONObject("flush")
                       if (fl != null) {
-                          findViewById<EditText>(R.id.etIdle).setText((fl.optLong("idle") / 60000).toString())
-                          findViewById<EditText>(R.id.etProbe).setText((fl.optLong("probe") / 1000).toString())
-                          findViewById<EditText>(R.id.etPre).setText((fl.optLong("pre") / 1000).toString())
-                          findViewById<EditText>(R.id.etPost).setText((fl.optLong("post") / 1000).toString())
-                          findViewById<EditText>(R.id.etPer).setText((fl.optLong("per") / 1000).toString())
-                          findViewById<EditText>(R.id.etInt).setText((fl.optLong("int") / 3600000).toString())
-                          findViewById<EditText>(R.id.etCool).setText((fl.optLong("cool") / 60000).toString())
+                          setTextIfNotFocused(R.id.etIdle,  (fl.optLong("idle") / 60000).toString())
+                          setTextIfNotFocused(R.id.etProbe, (fl.optLong("probe") / 1000).toString())
+                          setTextIfNotFocused(R.id.etPre,   (fl.optLong("pre") / 1000).toString())
+                          setTextIfNotFocused(R.id.etPost,  (fl.optLong("post") / 1000).toString())
+                          setTextIfNotFocused(R.id.etPer,   (fl.optLong("per") / 1000).toString())
+                          setTextIfNotFocused(R.id.etInt,   (fl.optLong("int") / 3600000).toString())
+                          setTextIfNotFocused(R.id.etCool,  (fl.optLong("cool") / 60000).toString())
                       }
 
                       val ip = o.optString("ip", "")
-                      if (ip.isNotEmpty()) {
-                          currentIp = ip
-                      } else {
-                          currentIp = null
-                      }
+                      currentIp = if (ip.isNotEmpty()) ip else null
                       updateTopBar()
                   } catch (e: Exception) {
                       Toast.makeText(this, "Ошибка разбора: $json", Toast.LENGTH_SHORT).show()
@@ -1791,9 +1825,10 @@ jobs:
               }
 
               override fun onDestroy() {
-                  super.onDestroy()
+                  useWifi = false
                   mainHandler.removeCallbacks(wifiPollRunnable)
-                  httpExecutor.shutdown()
+                  httpExecutor.shutdownNow()
+                  super.onDestroy()
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                       ActivityCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT)
                       != PackageManager.PERMISSION_GRANTED) return
@@ -1803,7 +1838,7 @@ jobs:
           EOF_KT
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
