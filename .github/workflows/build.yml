@@ -86,8 +86,8 @@ jobs:
                   applicationId "com.example.rocontroller"
                   minSdk 24
                   targetSdk 34
-                  versionCode 17
-                  versionName "7.7"
+                  versionCode 18
+                  versionName "7.8"
               }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
@@ -2159,5 +2159,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ro-controller-v11-apk
+          name: ro-controller-v12-apk
           path: app/build/outputs/apk/debug/*.apk
